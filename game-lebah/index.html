@@ -61,6 +61,20 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 .board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board .sc{font-weight:700;font-variant-numeric:tabular-nums}
 .empty{margin:0 0 12px;color:var(--muted)}
+.board .sub{grid-column:3/-1;font-size:13px;color:var(--muted);margin-top:-4px}
+.card h3{margin:14px 0 8px;font-size:18px;line-height:1.2}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-bottom:2px dashed color-mix(in srgb,var(--line) 30%,transparent);padding:2px 2px 6px}
+.hist .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .sc{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.hist .when{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;text-align:center}
+.stats div{background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:4px 2px}
+.stats b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px}
+.danger{margin-top:12px;font-size:15px;min-height:40px;background:transparent;color:var(--ink)}
+.danger[data-confirm]{background:#e0283c;color:#fff}
+.levels .feat{grid-column:2;font-size:13px;font-weight:600;color:var(--pink)}
 .note{font-size:14px;margin:8px 0 0;color:var(--muted)}
 .toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .toggles button[aria-pressed=true]{background:var(--leaf);color:#fff}
@@ -69,7 +83,7 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 .how svg{width:34px;height:34px}
 .levels{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .levels li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:6px 10px}
-.levels b{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);color:#3b2412;font-size:15px;line-height:1}
+.levels b{grid-row:span 3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);color:#3b2412;font-size:15px;line-height:1}
 .levels strong{font-size:16px;line-height:1.2}
 .levels span{font-size:14px;line-height:1.3;color:var(--muted)}
 .levels li.now{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
@@ -119,9 +133,18 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 
     <section class="card">
       <h2>Peringkat</h2>
+      <div class="stats">
+        <div><b id="stGames">0</b><span>Kali main</span></div>
+        <div><b id="stBest">0</b><span>Skor tertinggi</span></div>
+        <div><b id="stEnds">0</b><span>Kali tamat</span></div>
+      </div>
       <ol class="board" id="board"></ol>
-      <p class="empty" id="boardEmpty">Belum ada skor. Main sekali, lalu namamu muncul di sini!</p>
-      <p class="note" id="boardNote">Skor tersimpan di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
+      <p class="empty" id="boardEmpty">Belum ada permainan. Main sekali, lalu namamu muncul di sini!</p>
+      <h3>Riwayat main</h3>
+      <ul class="hist" id="hist"></ul>
+      <p class="empty" id="histEmpty">Setiap permainan akan tercatat di sini.</p>
+      <p class="note">Semua permainan tersimpan otomatis di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
+      <button type="button" class="danger" id="clearBtn">Hapus semua data peringkat</button>
     </section>
 
     <section class="card">
@@ -356,6 +379,8 @@ function sfx(name) {
   if (name === 'honey') [660, 990, 1320].forEach((f, i) => tone(f, t + i * 0.07, 0.09, 'square', 0.05));
   if (name === 'snap') tone(300, t, 0.12, 'square', 0.06, null, 120);
   if (name === 'hit') tone(220, t, 0.35, 'sawtooth', 0.1, null, 60);
+  if (name === 'power') [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * 0.05, 0.1, 'triangle', 0.08));
+  if (name === 'pop') tone(900, t, 0.18, 'sine', 0.12, null, 200);
   if (name === 'level') [72, 76, 79, 84].forEach((m, i) => tone(hz(m), t + i * 0.09, 0.16, 'square', 0.06));
   if (name === 'win') [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => tone(hz(m), t + i * 0.13, i === 6 ? 0.5 : 0.18, 'square', 0.06));
   }
@@ -394,15 +419,23 @@ const FLOWER_COLORS = ['#ff5fa2', '#ff8a3d', '#a66bff', '#ff4d6d', '#2fa8ff'];
 let state, bee, pipes, parts, score, honey, best, easy, time = 0, shake, nextColor, overAt, mode, skin, playerName;
 /* 5 level, setiap level 10 poin. Poin 50 = ending di Istana Madu. */
 const LEVELS = [
-  { name: 'Kebun Bunga',      info: 'Lewati sarang madu dan bunga.',          color: '#7be07f' },
-  { name: 'Taman Venus',      info: 'Venus penangkap lalat menggigit ke atas!', color: '#c4f07a' },
-  { name: 'Sarang Bergoyang', info: 'Sarang madu naik turun.',                 color: '#ffcd3c' },
-  { name: 'Sarang Laba-laba', info: 'Laba-laba bergelantungan di celah.',       color: '#d4b5ff' },
-  { name: 'Badai Angin',      info: 'Angin mendorong Lulu naik dan turun!',    color: '#9fd8ff' }
+  { name: 'Kebun Bunga',      info: 'Lewati sarang madu dan bunga.',          color: '#7be07f', feat: 'Tetes madu: +1 poin' },
+  { name: 'Taman Venus',      info: 'Venus penangkap lalat menggigit ke atas!', color: '#c4f07a', feat: 'Perisai gelembung: kebal 1 kali tabrakan' },
+  { name: 'Sarang Bergoyang', info: 'Sarang madu naik turun.',                 color: '#ffcd3c', feat: 'Magnet madu: tetes madu mendekat sendiri' },
+  { name: 'Sarang Laba-laba', info: 'Laba-laba bergelantungan di celah.',       color: '#d4b5ff', feat: 'Jam pasir: semua jadi pelan sebentar' },
+  { name: 'Badai Angin',      info: 'Angin mendorong Lulu naik dan turun!',    color: '#9fd8ff', feat: 'Madu emas: +5 poin sekaligus' }
 ];
 const PER_LEVEL = 10, FINISH = PER_LEVEL * LEVELS.length;
 const levelOf = sc => Math.min(LEVELS.length, Math.floor(sc / PER_LEVEL) + 1);
 let level = 1, bannerT = 0, palace = null, endT = 0, ended = false;
+/* Power-up: terbuka mulai level tertentu */
+const ITEMS = [
+  { id: 'perisai', from: 2, name: 'Perisai gelembung' },
+  { id: 'magnet',  from: 3, name: 'Magnet madu' },
+  { id: 'jam',     from: 4, name: 'Jam pasir' },
+  { id: 'emas',    from: 5, name: 'Madu emas' }
+];
+let shield = false, invuln = 0, magnetT = 0, slowT = 0, toast = null;
 const wind = { t: 0, dir: 1, phase: 'tenang' };
 let stars = [], flies = [];
 
@@ -419,17 +452,25 @@ function makePipe(x, gapY) {
   const minY = 90 + gap / 2, maxY = GROUND - 130 - gap / 2;
   const y = gapY !== undefined ? gapY : minY + Math.random() * (maxY - minY);
   nextColor = (nextColor + 1) % FLOWER_COLORS.length;
-  return {
+  const pipe = {
     x, base: Math.max(minY + amp, Math.min(maxY - amp, y)), y, gap, amp, ph: Math.random() * 6, scored: false,
     trap, trapOff: Math.random() * 2.4, lunge: 0, open: 0, snapped: false,
     spider, sy: 0,
     color: FLOWER_COLORS[nextColor],
-    honey: !spider && Math.random() < 0.6 ? { got: false, dy: (Math.random() - 0.5) * gap * 0.35 } : null
+    honey: !spider && Math.random() < 0.6 ? { got: false, dx: 0, dy: (Math.random() - 0.5) * gap * 0.35 } : null,
+    item: null
   };
+  const open = ITEMS.filter(it => it.from <= lv);
+  if (open.length && gapY === undefined && Math.random() < 0.24) {
+    pipe.item = { id: open[Math.floor(Math.random() * open.length)].id, got: false, dy: (Math.random() - 0.5) * gap * 0.3 };
+    pipe.honey = null;
+  }
+  return pipe;
 }
 function reset() {
   state = 'ready'; score = 0; honey = 0; shake = 0; nextColor = 0;
   level = 1; bannerT = 0; palace = null; endT = 0; ended = false; wind.t = 0; wind.phase = 'tenang';
+  shield = false; invuln = 0; magnetT = 0; slowT = 0; toast = null;
   bee = { x: W * 0.3, y: H * 0.42, vy: 0, wing: 0, dead: false, scale: 1 };
   pipes = [makePipe(W * 0.78, H * 0.45), makePipe(W * 0.78 + 240)];
   parts = [];
@@ -441,7 +482,7 @@ function addScore(n) {
   score += n;
   const lv = levelOf(score);
   if (lv > level) {
-    level = lv; bannerT = 2.8; sfx('level');
+    level = lv; bannerT = 3.2; sfx('level');
     for (let i = 0; i < 30; i++) parts.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 80, vy: 60 + Math.random() * 120, g: 160, life: 2, max: 2, kind: 'confetti', hue: Math.random() * 360, rot: Math.random() * 6 });
     renderLevels();
   }
@@ -459,8 +500,23 @@ function flap() {
   sfx('flap');
   for (let i = 0; i < 4; i++) parts.push({ x: bee.x - 14, y: bee.y + 8, vx: -60 - Math.random() * 60, vy: 40 + Math.random() * 60, life: 0.4, max: 0.4, kind: 'puff' });
 }
+function takeItem(id, x, y) {
+  sfx('power');
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; parts.push({ x, y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, life: 0.5, max: 0.5, kind: 'spark' }); }
+  if (id === 'perisai') { shield = true; toast = { text: 'Perisai gelembung aktif!', t: 1.5 }; }
+  if (id === 'magnet') { magnetT = 7; toast = { text: 'Magnet madu 7 detik!', t: 1.5 }; }
+  if (id === 'jam') { slowT = 5; toast = { text: 'Waktu melambat!', t: 1.5 }; }
+  if (id === 'emas') { addScore(5); toast = { text: 'Madu emas +5!', t: 1.5 }; }
+}
 function gameOver() {
-  if (state !== 'play') return;
+  if (state !== 'play' || invuln > 0) return;
+  if (shield) {
+    // perisai pecah, Lulu selamat dan memantul
+    shield = false; invuln = 1.2; bee.vy = -320; shake = 0.15; sfx('pop');
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; parts.push({ x: bee.x + Math.cos(a) * 26, y: bee.y + Math.sin(a) * 26, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, life: 0.45, max: 0.45, kind: 'bubble' }); }
+    toast = { text: 'Perisai menyelamatkan Lulu!', t: 1.6 };
+    return;
+  }
   state = 'falling'; bee.dead = true; shake = 0.35;
   sfx('hit');
   for (let i = 0; i < 10; i++) {
@@ -472,7 +528,7 @@ function showOver(isEnd) {
   state = 'over'; overAt = performance.now();
   const isBest = score > best;
   if (isBest) { best = score; store.set('best', best); }
-  saveLocalScore();
+  recordGame(isEnd);
   $('oScore').textContent = score;
   $('oBest').textContent = best;
   $('newBest').hidden = !isBest || score === 0;
@@ -505,6 +561,8 @@ function update(dt) {
   const s = settings();
   if (shake > 0) shake -= dt;
   if (bannerT > 0) bannerT -= dt;
+  if (state === 'play') { if (invuln > 0) invuln -= dt; if (magnetT > 0) magnetT -= dt; if (slowT > 0) slowT -= dt; }
+  if (toast && (toast.t -= dt) <= 0) toast = null;
 
   if (state === 'ready') bee.y = H * 0.42 + Math.sin(time * 3) * 10;
   else if (state === 'play' || state === 'falling') {
@@ -529,17 +587,28 @@ function update(dt) {
   }
 
   if (state === 'play') {
-    const speed = s.speed + (level - 1) * 14;
+    const speed = (s.speed + (level - 1) * 14) * (slowT > 0 ? 0.55 : 1);
     for (const p of pipes) {
       p.x -= speed * dt;
       if (!p.scored && p.x < bee.x) { p.scored = true; addScore(1); sfx('point'); }
       if (p.honey && !p.honey.got) {
-        const hy = p.y + p.honey.dy;
-        if ((bee.x - p.x) ** 2 + (bee.y - hy) ** 2 < 30 * 30) {
+        let hx = p.x + p.honey.dx, hy = p.y + p.honey.dy;
+        if (magnetT > 0 && (bee.x - hx) ** 2 + (bee.y - hy) ** 2 < 190 * 190) {
+          // magnet: tetes madu terbang ke arah Lulu
+          const d = Math.hypot(bee.x - hx, bee.y - hy) || 1, v = Math.min(d, 420 * dt);
+          p.honey.dx += (bee.x - hx) / d * v; p.honey.dy += (bee.y - hy) / d * v;
+          hx = p.x + p.honey.dx; hy = p.y + p.honey.dy;
+        }
+        if ((bee.x - hx) ** 2 + (bee.y - hy) ** 2 < 30 * 30) {
           p.honey.got = true; honey++; addScore(1); sfx('honey');
-          for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; parts.push({ x: p.x, y: hy, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.5, max: 0.5, kind: 'spark' }); }
+          for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; parts.push({ x: hx, y: hy, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.5, max: 0.5, kind: 'spark' }); }
         }
       }
+      if (p.item && !p.item.got) {
+        const ix = p.x, iy = p.y + p.item.dy;
+        if ((bee.x - ix) ** 2 + (bee.y - iy) ** 2 < 32 * 32) { p.item.got = true; takeItem(p.item.id, ix, iy); }
+      }
+      if (invuln > 0) continue;
       const r = 14, top = p.y - p.gap / 2, bot = p.y + p.gap / 2;
       let hit = hitRect(bee.x, bee.y, r, p.x - 34, -50, p.x + 34, top);
       if (p.trap) {
@@ -573,6 +642,7 @@ function update(dt) {
     bee.y = GROUND - 16;
     if (state === 'play') gameOver();
     if (state === 'falling') { bee.vy = 0; showOver(); }
+    else if (state === 'play' && invuln > 0 && bee.vy > 0) bee.vy = -360;
   }
   for (const p of parts) { if (p.g) p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.rot !== undefined) p.rot += dt * 6; }
   parts = parts.filter(p => p.life > 0);
@@ -815,9 +885,41 @@ function drawWind() {
     ctx.lineCap = 'butt';
   }
 }
+function drawItem(p) {
+  if (!p.item || p.item.got) return;
+  const x = p.x, y = p.y + p.item.dy + Math.sin(time * 4 + p.x) * 4, id = p.item.id;
+  E(ctx, x, y, 22 + Math.sin(time * 6) * 2, 22 + Math.sin(time * 6) * 2, 0, 'rgba(255,255,255,.35)');
+  if (id === 'perisai') {
+    E(ctx, x, y, 16, 16, 0, 'rgba(140,220,255,.75)', L, 3);
+    E(ctx, x - 5, y - 6, 5, 3, -0.6, 'rgba(255,255,255,.9)');
+    poly(ctx, [[x, y - 7], [x + 7, y - 4], [x + 6, y + 4], [x, y + 9], [x - 6, y + 4], [x - 7, y - 4]], '#fff', L, 2);
+  } else if (id === 'magnet') {
+    ctx.lineCap = 'butt'; ctx.lineWidth = 9; ctx.strokeStyle = L;
+    ctx.beginPath(); ctx.arc(x, y - 2, 10, Math.PI, 0, true); ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = '#e0283c';
+    ctx.beginPath(); ctx.arc(x, y - 2, 10, Math.PI, 0, true); ctx.stroke();
+    ctx.fillStyle = '#d7dde4'; ctx.fillRect(-14 + x, y - 6, 8, 6); ctx.fillRect(6 + x, y - 6, 8, 6);
+    ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.strokeRect(-14 + x, y - 6, 8, 6); ctx.strokeRect(6 + x, y - 6, 8, 6);
+  } else if (id === 'jam') {
+    ctx.fillStyle = '#a0682f'; ctx.fillRect(x - 12, y - 16, 24, 4); ctx.fillRect(x - 12, y + 12, 24, 4);
+    poly(ctx, [[x - 9, y - 12], [x + 9, y - 12], [x, y], [x + 9, y + 12], [x - 9, y + 12], [x, y]], 'rgba(220,245,255,.95)', L, 2.5);
+    poly(ctx, [[x - 6, y + 12], [x + 6, y + 12], [x, y + 4]], '#ffcd3c');
+    poly(ctx, [[x - 4, y - 9], [x + 4, y - 9], [x, y - 4]], '#ffcd3c');
+    ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.strokeRect(x - 12, y - 16, 24, 4); ctx.strokeRect(x - 12, y + 12, 24, 4);
+  } else {
+    ctx.beginPath(); ctx.moveTo(x, y - 20);
+    ctx.bezierCurveTo(x + 8, y - 8, x + 15, y, x + 15, y + 6);
+    ctx.arc(x, y + 6, 15, 0, Math.PI);
+    ctx.bezierCurveTo(x - 15, y, x - 8, y - 8, x, y - 20);
+    ctx.fillStyle = '#ffd700'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = L; ctx.stroke();
+    ctx.font = '700 13px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = L; ctx.fillText('+5', x, y + 12);
+    const tw = 0.5 + 0.5 * Math.sin(time * 8);
+    poly(ctx, [[x + 14, y - 16], [x + 16, y - 12], [x + 20, y - 10], [x + 16, y - 8], [x + 14, y - 4], [x + 12, y - 8], [x + 8, y - 10], [x + 12, y - 12]], `rgba(255,255,255,${tw})`);
+  }
+}
 function drawHoney(p) {
   if (!p.honey || p.honey.got) return;
-  const x = p.x, y = p.y + p.honey.dy + Math.sin(time * 4 + p.x) * 4;
+  const x = p.x + p.honey.dx, y = p.y + p.honey.dy + Math.sin(time * 4 + p.x) * 4;
   ctx.beginPath(); ctx.moveTo(x, y - 16);
   ctx.bezierCurveTo(x + 6, y - 6, x + 12, y, x + 12, y + 5);
   ctx.arc(x, y + 5, 12, 0, Math.PI);
@@ -832,6 +934,7 @@ function drawParts() {
     if (p.kind === 'puff') E(ctx, p.x, p.y, 4 + (1 - a) * 4, 4 + (1 - a) * 4, 0, '#fff');
     else if (p.kind === 'spark') E(ctx, p.x, p.y, 4, 4, 0, '#ffe066', '#ff8a3d', 2);
     else if (p.kind === 'disco') E(ctx, p.x, p.y, 3, 3, 0, `hsl(${p.hue} 95% 65%)`);
+    else if (p.kind === 'bubble') E(ctx, p.x, p.y, 4, 4, 0, 'rgba(160,230,255,.9)', '#fff', 1.5);
     else if (p.kind === 'confetti') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = `hsl(${p.hue} 90% 60%)`; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore(); }
     else {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.life * 8);
@@ -860,16 +963,31 @@ function drawHud() {
     rr(22, 40, 92, 9, 4.5); ctx.fillStyle = '#f1e6c8'; ctx.fill();
     if (inLv > 0) { rr(22, 40, Math.max(9, 92 * inLv / PER_LEVEL), 9, 4.5); ctx.fillStyle = LEVELS[level - 1].color === '#ffcd3c' ? '#ffb300' : '#ff5fa2'; ctx.fill(); }
     rr(22, 40, 92, 9, 4.5); ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.stroke();
+    // power-up yang sedang aktif
+    const fx = [];
+    if (shield) fx.push(['Perisai', '#8cdcff']);
+    if (magnetT > 0) fx.push([`Magnet ${Math.ceil(magnetT)}`, '#ff8a9a']);
+    if (slowT > 0) fx.push([`Pelan ${Math.ceil(slowT)}`, '#ffe08a']);
+    fx.forEach(([t, c], i) => {
+      rr(12, 64 + i * 30, 112, 25, 12); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
+      ctx.font = '600 14px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = L; ctx.fillText(t, 68, 81 + i * 30);
+    });
+  }
+  if (toast && state === 'play' && bannerT <= 0) {
+    ctx.globalAlpha = Math.min(1, toast.t * 2);
+    outlined(toast.text, W / 2, H * 0.22, Math.min(24, W / 17));
+    ctx.globalAlpha = 1;
   }
   if (bannerT > 0 && state === 'play') {
     const lv = LEVELS[level - 1], a = Math.min(1, bannerT * 2, (2.8 - bannerT) * 4 + 0.2);
     ctx.globalAlpha = Math.max(0, a);
-    const bw = Math.min(W - 40, 320), bx = W / 2 - bw / 2, by = H * 0.24;
-    rr(bx, by, bw, 104, 22); ctx.fillStyle = lv.color; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = L; ctx.stroke();
+    const bw = Math.min(W - 40, 320), bx = W / 2 - bw / 2, by = H * 0.31;
+    rr(bx, by, bw, 130, 22); ctx.fillStyle = lv.color; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = L; ctx.stroke();
     ctx.textAlign = 'center'; ctx.fillStyle = L;
     ctx.font = '700 34px Fredoka, system-ui, sans-serif'; ctx.fillText(`Level ${level}`, W / 2, by + 40);
     ctx.font = '700 20px Fredoka, system-ui, sans-serif'; ctx.fillText(lv.name, W / 2, by + 66);
     ctx.font = '600 15px Fredoka, system-ui, sans-serif'; ctx.fillText(lv.info, W / 2, by + 90);
+    ctx.font = '700 14px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#c2185b'; ctx.fillText('Fitur baru: ' + lv.feat.split(':')[0], W / 2, by + 115);
     ctx.globalAlpha = 1;
   }
   if (palace && state === 'play' && palace.x > W - 60) outlined('Istana Madu sudah dekat!', W / 2, H * 0.3, 24);
@@ -878,15 +996,20 @@ function draw() {
   ctx.save();
   if (shake > 0 && !reduced) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
   drawSky();
-  for (const p of pipes) { drawComb(p); p.trap ? drawTrap(p) : drawFlower(p); if (p.spider) drawSpider(p); drawHoney(p); }
+  for (const p of pipes) { drawComb(p); p.trap ? drawTrap(p) : drawFlower(p); if (p.spider) drawSpider(p); drawHoney(p); drawItem(p); }
   if (palace) drawPalace();
   drawGround();
   drawParts();
   const tilt = state === 'ready' ? 0 : Math.max(-0.45, Math.min(1.2, bee.vy / 550));
   if (state !== 'over' || !ended) {
     ctx.save(); ctx.translate(bee.x, bee.y); ctx.scale(bee.scale, bee.scale);
+    if (invuln > 0 && Math.floor(invuln * 12) % 2 === 0) ctx.globalAlpha = 0.45;
     drawBee(ctx, 0, 0, state === 'ending' ? 0 : bee.dead ? 2.6 : tilt, skin, time, { dead: bee.dead, flap: bee.dead ? 0 : state === 'ready' ? 18 : 28 + bee.wing * 30 });
     ctx.restore();
+    if (shield && state === 'play') {
+      E(ctx, bee.x, bee.y, 32 + Math.sin(time * 5) * 1.5, 30 + Math.sin(time * 5) * 1.5, 0, 'rgba(150,225,255,.25)', 'rgba(255,255,255,.9)', 3);
+      E(ctx, bee.x - 12, bee.y - 16, 7, 4, -0.6, 'rgba(255,255,255,.8)');
+    }
   }
   drawWind();
   drawHud();
@@ -916,50 +1039,79 @@ function buildSkins() {
 }
 
 /* ================= Peringkat ================= */
-let localRows = [];
+let history = [], lastGameAt = 0, clearArmed = null;
 const clean = v => String(v || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 14);
+const MAX_HISTORY = 300;
 
-function saveLocalScore() {
-  const nm = playerName || 'Tanpa nama', key = nm.toLowerCase();
-  const old = localRows.find(r => r.key === key);
-  if (old) { if (score > old.best) { old.best = score; old.skin = skin; } }
-  else localRows.push({ key, name: nm, best: score, skin });
-  localRows.sort((a, b) => b.best - a.best);
-  localRows = localRows.slice(0, 30);
-  store.set('board', localRows);
+/* Setiap permainan dicatat: nama, skor, level, madu, kostum, tamat/tidak, waktu */
+function recordGame(isEnd) {
+  lastGameAt = Date.now();
+  history.push({ name: playerName || 'Tanpa nama', score, level, honey, skin, end: !!isEnd, at: lastGameAt });
+  if (history.length > MAX_HISTORY) {
+    // simpan skor-skor terbaik + permainan terbaru
+    const keep = new Set([...history].sort((a, b) => b.score - a.score).slice(0, 100).concat(history.slice(-200)));
+    history = history.filter(g => keep.has(g));
+  }
+  store.set('history', history);
 }
-function currentList() {
-  const key = (playerName || 'Tanpa nama').toLowerCase();
-  return localRows.map(r => ({ ...r, me: r.key === key }));
-}
+const ranked = () => [...history].sort((a, b) => b.score - a.score || a.at - b.at);
 function myRank() {
-  const list = currentList(), i = list.findIndex(r => r.me);
-  return i < 0 ? null : { pos: i + 1, of: list.length, best: list[i].best };
+  if (!lastGameAt) return null;
+  const list = ranked(), i = list.findIndex(g => g.at === lastGameAt);
+  return i < 0 ? null : { pos: i + 1, of: list.length };
+}
+function fmtWhen(ms) {
+  if (!ms) return 'Waktu tidak tercatat';
+  const d = new Date(ms), now = new Date();
+  const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'Hari ini, ' + jam;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ', ' + jam;
+}
+function skinDot(id) {
+  const sk = skinById(id), dot = document.createElement('span');
+  dot.className = 'dot';
+  dot.style.background = sk.id === 'disko' ? 'conic-gradient(#ff5fa2,#ffd21f,#2fa8ff,#a66bff,#ff5fa2)' : sk.stripe === '#3b2412' ? sk.body : sk.stripe;
+  dot.title = sk.name;
+  return dot;
 }
 function renderBoard() {
-  const list = currentList();
-  const ol = $('board'); ol.textContent = '';
-  const show = list.slice(0, 10);
-  const mine = list.findIndex(r => r.me);
+  const list = ranked(), ol = $('board');
+  ol.textContent = '';
+  const show = list.slice(0, 10), mine = list.findIndex(g => g.at === lastGameAt);
   if (mine >= 10) show.push(list[mine]);
-  show.forEach(r => {
-    const li = document.createElement('li');
-    if (r.me) li.className = 'me';
-    const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = '#' + (list.indexOf(r) + 1);
-    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = skinById(r.skin).id === 'disko' ? 'conic-gradient(#ff5fa2,#ffd21f,#2fa8ff,#a66bff,#ff5fa2)' : skinById(r.skin).stripe === '#3b2412' ? skinById(r.skin).body : skinById(r.skin).stripe;
-    dot.title = skinById(r.skin).name;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name + (r.me ? ' (kamu)' : '');
-    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = r.best;
-    li.append(pos, dot, nm, sc); ol.append(li);
+  show.forEach(g => {
+    const li = document.createElement('li'), me = g.at === lastGameAt;
+    if (me) li.className = 'me';
+    const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = '#' + (list.indexOf(g) + 1);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name + (me ? ' (barusan)' : '');
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = g.score;
+    const sub = document.createElement('span'); sub.className = 'sub';
+    sub.textContent = (g.end ? 'Tamat' : 'Level ' + g.level) + ' · ' + fmtWhen(g.at);
+    li.append(pos, skinDot(g.skin), nm, sc, sub); ol.append(li);
   });
   $('boardEmpty').hidden = list.length > 0;
+
+  const hl = $('hist'); hl.textContent = '';
+  history.slice(-6).reverse().forEach(g => {
+    const li = document.createElement('li');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name;
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = g.score + ' poin';
+    const when = document.createElement('span'); when.className = 'when';
+    when.textContent = fmtWhen(g.at) + ' · ' + (g.end ? 'Tamat!' : 'Level ' + g.level) + ' · ' + g.honey + ' madu · ' + skinById(g.skin).name;
+    li.append(nm, sc, when); hl.append(li);
+  });
+  $('histEmpty').hidden = history.length > 0;
+
+  $('stGames').textContent = history.length;
+  $('stBest').textContent = list.length ? list[0].score : 0;
+  $('stEnds').textContent = history.filter(g => g.end).length;
   const rk = myRank();
-  $('oRank').textContent = rk ? `Peringkat kamu: #${rk.pos} dari ${rk.of} pemain` : '';
+  $('oRank').textContent = rk && state === 'over' ? `Peringkat permainan ini: #${rk.pos} dari ${rk.of}` : '';
 }
 function renderLevels() {
   const items = LEVELS.map((lv, i) => {
     const n = i + 1, cls = ended || n < level ? 'done' : n === level ? 'now' : '';
-    return `<li class="${cls}"><b style="background:${lv.color}">${n}</b><strong>Level ${n}: ${lv.name}</strong><span>Poin ${(n - 1) * PER_LEVEL}–${n * PER_LEVEL - 1}. ${lv.info}</span></li>`;
+    return `<li class="${cls}"><b style="background:${lv.color}">${n}</b><strong>Level ${n}: ${lv.name}</strong><span>Poin ${(n - 1) * PER_LEVEL}–${n * PER_LEVEL - 1}. ${lv.info}</span><span class="feat">Fitur baru: ${lv.feat}</span></li>`;
   });
   items.push(`<li class="${ended ? 'now' : ''}"><b style="background:#ffb300">50</b><strong>Ending: Istana Madu</strong><span>Capai poin ${FINISH} dan antar Lulu pulang!</span></li>`);
   $('levels').innerHTML = items.join('');
@@ -988,6 +1140,17 @@ $('pname').addEventListener('input', e => {
   if (state === 'ready') reset();
   renderBoard();
 });
+$('clearBtn').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if (!btn.dataset.confirm) {
+    btn.dataset.confirm = '1'; btn.textContent = 'Yakin? Tekan sekali lagi untuk menghapus';
+    clearTimeout(clearArmed); clearArmed = setTimeout(() => { delete btn.dataset.confirm; btn.textContent = 'Hapus semua data peringkat'; }, 4000);
+    return;
+  }
+  clearTimeout(clearArmed); delete btn.dataset.confirm; btn.textContent = 'Hapus semua data peringkat';
+  history = []; lastGameAt = 0; best = 0; store.set('history', history); store.set('best', 0); store.set('board', []);
+  renderBoard(); btn.blur();
+});
 $('nightBtn').addEventListener('click', e => { setMode(mode === 'malam' ? 'siang' : 'malam'); store.set('mode', mode); e.currentTarget.blur(); });
 $('easyBtn').addEventListener('click', e => { easy = !easy; store.set('easy', easy); setToggle('easyBtn', easy, 'Mode mudah', 'Mode mudah'); e.currentTarget.blur(); if (state !== 'play') reset(); });
 $('musicBtn').addEventListener('click', e => {
@@ -1005,7 +1168,14 @@ function start() {
   musicOn = saved.music ?? store.get('music', true);
   skin = skinById(saved.skin ?? store.get('skin', 'klasik')).id;
   playerName = clean(saved.name ?? store.get('name', ''));
-  localRows = (store.get('board', []) || []).filter(r => r && typeof r.name === 'string').map(r => ({ key: String(r.key || r.name).toLowerCase(), name: clean(r.name), best: Math.floor(Number(r.best) || 0), skin: skinById(r.skin).id }));
+  history = (store.get('history', null) || []).filter(g => g && typeof g.name === 'string').map(g => ({
+    name: clean(g.name) || 'Tanpa nama', score: Math.max(0, Math.floor(Number(g.score) || 0)), level: Math.min(LEVELS.length, Math.max(1, Math.floor(Number(g.level) || 1))),
+    honey: Math.max(0, Math.floor(Number(g.honey) || 0)), skin: skinById(g.skin).id, end: !!g.end, at: Number(g.at) || 0 }));
+  if (!history.length) {
+    // pindahkan skor terbaik dari versi sebelumnya
+    (store.get('board', []) || []).forEach((r, i) => { if (r && typeof r.name === 'string') history.push({ name: clean(r.name) || 'Tanpa nama', score: Math.floor(Number(r.best) || 0), level: levelOf(Math.floor(Number(r.best) || 0)), honey: 0, skin: skinById(r.skin).id, end: false, at: i + 1 }); });
+    if (history.length) store.set('history', history);
+  }
   const hr = new Date().getHours();
   setMode(saved.mode ?? store.get('mode', hr >= 18 || hr < 6 ? 'malam' : 'siang'));
   setToggle('easyBtn', easy, 'Mode mudah', 'Mode mudah');
