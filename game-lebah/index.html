@@ -9,94 +9,97 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  ceria, untuk anak-anak: buku bergambar yang bisa dimainkan
-   IDEA   kebun bunga; lebah kecil terbang di antara sarang madu, bunga, dan Venus penangkap lalat
-   PICTURE layar game canvas: lebah dengan 6 kostum, sarang madu, bunga bermuka, langit siang/malam
-   COLOUR siang: kuning madu + biru langit + pink; malam: biru tua + bulan kuning + kunang-kunang
+   IDEA   kebun bunga; lebah kecil terbang melewati 5 level menuju Istana Madu
+   PICTURE layar game canvas sebesar mungkin, bar info di bawahnya
+   COLOUR siang: kuning madu + biru langit + pink; malam: biru tua + bulan kuning
    TYPE   Fredoka untuk semuanya
-   LAYOUT laptop: game kiri (menempel saat digulir) + panel kanan; HP: judul, game, lalu panel */
-:root{color-scheme:light;--bg:#ffd447;--ink:#3b2412;--line:#3b2412;--card:#fff8e1;--chip:#fff;--pink:#ff5fa2;--leaf:#2fa84f;--shadow:#d9a400;--muted:#6b4a2b}
-body[data-mode=malam]{color-scheme:dark;--bg:#232a66;--ink:#fff6dc;--card:#323a85;--chip:#3f48a0;--shadow:#151a45;--line:#121538;--muted:#d6d3ff}
+   LAYOUT satu layar tanpa scroll: game + bar info di kiri, panel bertab di kanan; HP: bertumpuk */
+:root{color-scheme:light;--bg:#ffd447;--ink:#3b2412;--line:#3b2412;--card:#fff8e1;--chip:#fff;--pink:#ff5fa2;--leaf:#2fa84f;--shadow:#d9a400;--muted:#5a3d22;--accent:#b3135a}
+body[data-mode=malam]{color-scheme:dark;--bg:#232a66;--ink:#fffaf0;--card:#323a85;--chip:#424cae;--shadow:#151a45;--line:#121538;--muted:#ecebff;--accent:#ffd0e4}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:17px/1.5 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;padding:clamp(16px,3vw,32px) max(16px,4vw);transition:background .4s}
-.wrap{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
-header{grid-column:1/-1;display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap}
-h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
-header p{margin:0;max-width:40ch}
-.stage{position:sticky;top:12px}
-.frame{position:relative;width:100%;aspect-ratio:3/4;border:4px solid var(--line);border-radius:28px;overflow:hidden;background:#7fd0ff;box-shadow:0 8px 0 var(--shadow);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+body{font:17px/1.45 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;padding:14px max(16px,2vw);transition:background .4s}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px clamp(16px,2vw,28px)}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+h1{font-size:clamp(28px,3.2vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
+header p{margin:0;font-weight:500}
+.stage{display:grid;grid-template-rows:auto auto;gap:12px;align-content:start;width:min(100%,480px)}
+.frame{position:relative;width:100%;aspect-ratio:3/4;border:4px solid var(--line);border-radius:26px;overflow:hidden;background:#7fd0ff;box-shadow:0 6px 0 var(--shadow);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.pill{margin-top:14%;max-width:88%;background:#fff;color:#3b2412;border:3px solid #3b2412;border-radius:999px;padding:8px 18px;font-weight:600;text-align:center;box-shadow:0 4px 0 rgba(59,36,18,.25);animation:bob 1.6s ease-in-out infinite}
-.over{margin-top:18px;background:#fff8e1;color:#3b2412;border:4px solid var(--line);border-radius:24px;padding:16px 18px;box-shadow:0 6px 0 var(--shadow);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 16px;align-items:center}
-.ov-head{text-align:center}
-.ov-side{display:grid;gap:10px}
-.ov-side .go{width:100%}
-.over .nums{margin-bottom:0}
-@media (max-width:440px){.over{grid-template-columns:minmax(0,1fr)}}
-.over h2{margin:0 0 4px;font-size:24px;line-height:1.15}
-.stars{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}
-.stars svg{width:38px;height:38px}
-.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
-.nums div{background:#fff;border:3px solid #3b2412;border-radius:16px;padding:4px;text-align:center}
-.nums b{display:block;font-size:28px;line-height:1.1}
-.nums span,.rankline{font-size:15px}
-.rankline{margin:0 0 4px;font-weight:600}
-.badge{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;margin-bottom:6px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row button{flex:1 1 120px}
+/* bar info di bawah layar game */
+.bar{background:var(--card);border:4px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--shadow);padding:8px 14px;height:112px;display:grid;align-items:center;overflow:hidden}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
+.info .lv{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:3px solid var(--line);color:#3b2412;font-weight:700;font-size:22px}
+.info strong{font-size:19px;line-height:1.2}
+.info span{font-size:16px;line-height:1.3}
+.over{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.over h2{margin:0;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{display:flex;gap:2px;justify-content:center}
+.stars svg{width:22px;height:22px}
+.badge{background:var(--pink);color:#fff;border-radius:999px;padding:0 9px;font-size:14px;font-weight:600;white-space:nowrap}
+.ov-line{margin:0;font-size:15px;line-height:1.35;grid-column:1}
+.ov-line b{font-size:17px}
+.over .go{grid-column:2;grid-row:2/span 2;padding:4px 18px;min-height:44px}
 button{font:inherit;font-weight:600;font-size:17px;color:#3b2412;background:#fff;border:3px solid var(--line);border-radius:16px;min-height:46px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .08s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .go{background:var(--pink);color:#fff}
-.side{display:grid;gap:16px}
-.card{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 6px 0 var(--shadow)}
-.card h2{margin:0 0 10px;font-size:22px;line-height:1.2}
+/* panel bertab */
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0;max-width:560px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tabs button{min-height:44px;padding:4px 6px;font-size:16px;border-radius:14px}
+.tabs button[aria-selected=true]{background:var(--pink);color:#fff}
+.card{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 6px 0 var(--shadow);min-height:0;overflow:auto}
+.card h2{margin:0 0 8px;font-size:21px;line-height:1.2}
+.card h3{margin:12px 0 6px;font-size:18px;line-height:1.2}
 label{font-weight:600;display:block;margin-bottom:4px}
-input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:#fff;color:#3b2412}
-.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.skins button{display:grid;justify-items:center;gap:2px;padding:6px 4px 8px;font-size:14px;line-height:1.2;min-height:0}
+input[type=text]{font:inherit;font-size:17px;width:100%;padding:9px 14px;border:3px solid var(--line);border-radius:14px;background:#fff;color:#3b2412}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.skins button{display:grid;justify-items:center;gap:2px;padding:6px 4px 8px;font-size:15px;line-height:1.2;min-height:0}
 .skins canvas{width:72px;height:56px}
 .skins button[aria-pressed=true]{background:#ffe27a;box-shadow:0 4px 0 var(--pink);border-color:var(--pink)}
-.board{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;counter-reset:r}
-.board li{display:grid;grid-template-columns:2.2em 14px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:5px 10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;text-align:center}
+.stats div{background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:4px 2px}
+.stats b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:2.2em 14px minmax(0,1fr) auto;gap:0 8px;align-items:center;background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:4px 10px}
 .board li.me{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 .board .pos{font-weight:700}
 .board .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
-.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .board .sc{font-weight:700;font-variant-numeric:tabular-nums}
-.empty{margin:0 0 12px;color:var(--muted)}
-.board .sub{grid-column:3/-1;font-size:13px;color:var(--muted);margin-top:-4px}
-.card h3{margin:14px 0 8px;font-size:18px;line-height:1.2}
-.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-bottom:2px dashed color-mix(in srgb,var(--line) 30%,transparent);padding:2px 2px 6px}
+.board .sub{grid-column:3/-1;font-size:14px;color:var(--muted)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-bottom:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);padding:2px 2px 5px}
 .hist .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist .sc{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.hist .when{grid-column:1/-1;font-size:13px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;text-align:center}
-.stats div{background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:4px 2px}
-.stats b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
-.stats span{font-size:13px}
-.danger{margin-top:12px;font-size:15px;min-height:40px;background:transparent;color:var(--ink)}
+.hist .when{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.empty{margin:0;color:var(--muted)}
+.note{font-size:15px;margin:10px 0 0;color:var(--muted)}
+.danger{margin-top:10px;font-size:15px;min-height:40px;background:transparent;color:var(--ink)}
 .danger[data-confirm]{background:#e0283c;color:#fff}
-.levels .feat{grid-column:2;font-size:13px;font-weight:600;color:var(--pink)}
-.note{font-size:14px;margin:8px 0 0;color:var(--muted)}
 .toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .toggles button[aria-pressed=true]{background:var(--leaf);color:#fff}
-.how{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.how li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
-.how svg{width:34px;height:34px}
-.levels{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
-.levels li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:6px 10px}
-.levels b{grid-row:span 3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);color:#3b2412;font-size:15px;line-height:1}
-.levels strong{font-size:16px;line-height:1.2}
-.levels span{font-size:14px;line-height:1.3;color:var(--muted)}
+.how{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.how li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center}
+.how svg{width:30px;height:30px}
+.levels{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.levels li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;background:var(--chip);border:3px solid var(--line);border-radius:14px;padding:5px 10px}
+.levels b{grid-row:span 3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:3px solid var(--line);color:#3b2412;font-size:15px;line-height:1}
+.levels strong{font-size:16px;line-height:1.25}
+.levels span{font-size:15px;line-height:1.3}
+.levels .feat{font-weight:600;color:var(--accent)}
 .levels li.now{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
-.levels li.done{opacity:.75}
-@keyframes bob{50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.pill{animation:none}body{transition:none}}
-@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}.stage,.side{max-width:480px;width:100%;margin:0 auto}}
-@media (max-width:420px){.pill{font-size:15px;padding:6px 12px}.skins canvas{width:60px;height:47px}}
+/* mode satu layar (diatur dari script) */
+body.one{height:100vh;height:100dvh;overflow:hidden}
+body.one .wrap{height:100%}
+body.one .stage{width:auto}
+body.one .frame{aspect-ratio:auto}
+body.one .side{height:100%}
+@media (max-width:759px){.wrap{grid-template-columns:minmax(0,1fr)}.stage,.side{width:100%;max-width:480px;margin:0 auto}.side{grid-template-rows:auto auto}.card{overflow:visible}}
+@media (max-width:420px){.skins canvas{width:60px;height:47px}.tabs{gap:6px}.tabs button{font-size:13px;padding:4px 2px}}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -104,59 +107,68 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 <main class="wrap">
   <header>
     <h1>Lebah Lulu</h1>
-    <p>Bantu Lulu terbang melewati 5 level penuh rintangan sampai ke Istana Madu. Setiap 10 poin, naik satu level!</p>
+    <p>Bantu Lulu melewati 5 level sampai ke Istana Madu. Setiap 10 poin naik satu level!</p>
   </header>
 
-  <div class="stage">
+  <div class="stage" id="stage">
     <div class="frame" id="frame" aria-label="Layar permainan Lebah Lulu. Ketuk atau tekan spasi untuk terbang.">
       <canvas id="game"></canvas>
-      <div class="overlay">
-        <div class="pill" id="ready">Ketuk layar atau tekan Spasi untuk terbang</div>
-      </div>
     </div>
-    <div class="over" id="over" hidden>
-      <div class="ov-head">
-        <h2 id="overTitle">Aduh, Lulu menabrak!</h2>
-        <div class="badge" id="newBest" hidden>Rekor baru!</div>
-        <div class="stars" id="stars"></div>
-        <p class="rankline" id="oLevel"></p>
-        <p class="rankline" id="oRank"></p>
+    <div class="bar" id="bar">
+      <div class="info" id="info">
+        <span class="lv" id="infoNum">1</span>
+        <strong id="infoTitle">Level 1: Kebun Bunga</strong>
+        <span id="infoText">Ketuk layar atau tekan Spasi untuk terbang.</span>
       </div>
-      <div class="ov-side">
-        <div class="nums">
-          <div><b id="oScore">0</b><span>Skor</span></div>
-          <div><b id="oBest">0</b><span>Terbaik</span></div>
-        </div>
+      <div class="over" id="over" hidden>
+        <h2 id="overTitle">Aduh, Lulu menabrak!</h2>
+        <div class="stars" id="stars"></div>
+        <p class="ov-line">Skor <b id="oScore">0</b> · <span id="oBestWrap">Terbaik <b id="oBest">0</b></span><span class="badge" id="newBest" hidden>Rekor baru!</span></p>
+        <p class="ov-line"><span id="oLevel"></span><span id="oRank"></span></p>
         <button class="go" id="again" type="button">Main lagi</button>
       </div>
     </div>
   </div>
 
   <aside class="side">
-    <section class="card">
+    <div class="tabs" role="tablist" aria-label="Menu">
+      <button type="button" role="tab" id="t-pemain" aria-controls="p-pemain" aria-selected="true">Pemain</button>
+      <button type="button" role="tab" id="t-peringkat" aria-controls="p-peringkat" aria-selected="false">Peringkat</button>
+      <button type="button" role="tab" id="t-level" aria-controls="p-level" aria-selected="false">Level</button>
+      <button type="button" role="tab" id="t-atur" aria-controls="p-atur" aria-selected="false">Pengaturan</button>
+    </div>
+
+    <section class="card" role="tabpanel" id="p-pemain" aria-labelledby="t-pemain">
       <h2>Pemain</h2>
       <label for="pname">Nama kamu</label>
       <input type="text" id="pname" maxlength="14" placeholder="Tulis namamu" autocomplete="nickname">
       <div class="skins" id="skins" role="group" aria-label="Pilih kostum lebah"></div>
     </section>
 
-    <section class="card">
-      <h2>Peringkat</h2>
+    <section class="card" role="tabpanel" id="p-peringkat" aria-labelledby="t-peringkat" hidden>
       <div class="stats">
         <div><b id="stGames">0</b><span>Kali main</span></div>
         <div><b id="stBest">0</b><span>Skor tertinggi</span></div>
         <div><b id="stEnds">0</b><span>Kali tamat</span></div>
       </div>
+      <h3 style="margin-top:0">5 skor tertinggi</h3>
       <ol class="board" id="board"></ol>
       <p class="empty" id="boardEmpty">Belum ada permainan. Main sekali, lalu namamu muncul di sini!</p>
-      <h3>Riwayat main</h3>
+      <h3>Riwayat main terakhir</h3>
       <ul class="hist" id="hist"></ul>
       <p class="empty" id="histEmpty">Setiap permainan akan tercatat di sini.</p>
-      <p class="note">Semua permainan tersimpan otomatis di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
       <button type="button" class="danger" id="clearBtn">Hapus semua data peringkat</button>
     </section>
 
-    <section class="card">
+    <section class="card" role="tabpanel" id="p-level" aria-labelledby="t-level" hidden>
+      <ul class="how">
+        <li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#7fd0ff" stroke="#3b2412" stroke-width="3"/><path d="M20 28V13m-6 6 6-6 6 6" fill="none" stroke="#3b2412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ketuk, klik, atau tekan Spasi supaya Lulu naik.</span></li>
+        <li><svg viewBox="0 0 40 40"><path d="M20 5C26 15 30 20 30 25a10 10 0 0 1-20 0c0-5 4-10 10-20z" fill="#ffb300" stroke="#3b2412" stroke-width="3"/></svg><span>Lewati celah +1 poin. Setiap 10 poin naik level.</span></li>
+      </ul>
+      <ol class="levels" id="levels"></ol>
+    </section>
+
+    <section class="card" role="tabpanel" id="p-atur" aria-labelledby="t-atur" hidden>
       <h2>Pengaturan</h2>
       <div class="toggles">
         <button type="button" id="nightBtn" aria-pressed="false">Mode malam</button>
@@ -165,15 +177,7 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
         <button type="button" id="soundBtn" aria-pressed="true">Efek nyala</button>
       </div>
       <p class="note">Mode mudah: celah lebih lebar dan lebih pelan, cocok untuk adik kecil.</p>
-    </section>
-
-    <section class="card">
-      <h2>Cara main</h2>
-      <ul class="how">
-        <li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#7fd0ff" stroke="#3b2412" stroke-width="3"/><path d="M20 28V13m-6 6 6-6 6 6" fill="none" stroke="#3b2412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ketuk, klik, atau tekan Spasi supaya Lulu naik.</span></li>
-        <li><svg viewBox="0 0 40 40"><path d="M20 5C26 15 30 20 30 25a10 10 0 0 1-20 0c0-5 4-10 10-20z" fill="#ffb300" stroke="#3b2412" stroke-width="3"/></svg><span>Lewati celah +1, ambil tetes madu +1 bonus.</span></li>
-      </ul>
-      <ol class="levels" id="levels"></ol>
+      <p class="note">Semua permainan tersimpan otomatis di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
     </section>
   </aside>
 </main>
@@ -485,15 +489,15 @@ function reset() {
   bee = { x: W * 0.3, y: H * 0.42, vy: 0, wing: 0, dead: false, scale: 1 };
   pipes = [makePipe(W * 0.78, H * 0.45), makePipe(W * 0.78 + 240)];
   parts = [];
-  $('ready').hidden = false; $('over').hidden = true;
-  $('ready').textContent = (playerName ? `Hai ${playerName}! ` : '') + 'Level 1: Kebun Bunga. Ketuk atau tekan Spasi untuk terbang';
+  $('info').hidden = false; $('over').hidden = true;
+  setInfo();
   renderLevels();
 }
 function addScore(n) {
   score += n;
   const lv = levelOf(score);
   if (lv > level) {
-    level = lv; bannerT = 3.2; sfx('level');
+    level = lv; bannerT = 2.2; sfx('level'); setInfo();
     for (let i = 0; i < 30; i++) parts.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 80, vy: 60 + Math.random() * 120, g: 160, life: 2, max: 2, kind: 'confetti', hue: Math.random() * 360, rot: Math.random() * 6 });
     renderLevels();
   }
@@ -506,7 +510,7 @@ function flap() {
   ac(); startMusic();
   if (state === 'over') { if (performance.now() - overAt > 700) reset(); return; }
   if (state === 'falling' || state === 'ending') return;
-  if (state === 'ready') { state = 'play'; $('ready').hidden = true; bannerT = 2.2; }
+  if (state === 'ready') { state = 'play'; bannerT = 1.6; setInfo(); }
   bee.vy = settings().flap; bee.wing = 1;
   sfx('flap');
   for (let i = 0; i < 4; i++) parts.push({ x: bee.x - 14, y: bee.y + 8, vx: -60 - Math.random() * 60, vy: 40 + Math.random() * 60, life: 0.4, max: 0.4, kind: 'puff' });
@@ -569,11 +573,12 @@ function showOver(isEnd) {
   $('oScore').textContent = score;
   $('oBest').textContent = best;
   $('newBest').hidden = !isBest || score === 0;
+  $('oBestWrap').hidden = !$('newBest').hidden;
   const n = isEnd ? 3 : level >= 4 ? 2 : level >= 2 ? 1 : 0;
-  $('overTitle').textContent = isEnd ? 'Tamat! Lulu sampai di Istana Madu!' : ['Aduh, Lulu menabrak!', 'Bagus sekali!', 'Hebat!', 'Luar biasa!'][n];
-  $('oLevel').textContent = isEnd ? `Semua ${LEVELS.length} level selesai. Kamu juara!` : `Sampai level ${level}: ${LEVELS[level - 1].name}`;
+  $('overTitle').textContent = isEnd ? 'Tamat! Hore!' : ['Aduh, Lulu menabrak!', 'Bagus sekali!', 'Hebat!', 'Luar biasa!'][n];
+  $('oLevel').textContent = isEnd ? 'Istana Madu' : `Level ${level}`;
   $('stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${i < n ? '#ffc400' : '#f1e6c8'}" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/></svg>`).join('');
-  $('over').hidden = false;
+  $('over').hidden = false; $('info').hidden = true;
   renderBoard();
 }
 
@@ -1054,15 +1059,9 @@ function drawHud() {
     ctx.globalAlpha = 1;
   }
   if (bannerT > 0 && state === 'play') {
-    const lv = LEVELS[level - 1], a = Math.min(1, bannerT * 2, (2.8 - bannerT) * 4 + 0.2);
-    ctx.globalAlpha = Math.max(0, a);
-    const bw = Math.min(W - 24, 360), bx = W / 2 - bw / 2, by = H * 0.31;
-    rr(bx, by, bw, 130, 22); ctx.fillStyle = lv.color; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = L; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.fillStyle = L;
-    ctx.font = '700 34px Fredoka, system-ui, sans-serif'; ctx.fillText(`Level ${level}`, W / 2, by + 40);
-    ctx.font = '700 20px Fredoka, system-ui, sans-serif'; ctx.fillText(lv.name, W / 2, by + 66);
-    ctx.font = '600 15px Fredoka, system-ui, sans-serif'; ctx.fillText(lv.info, W / 2, by + 90);
-    ctx.font = '700 14px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#c2185b'; ctx.fillText(lv.feat, W / 2, by + 115);
+    ctx.globalAlpha = Math.max(0, Math.min(1, bannerT * 2));
+    outlined(`Level ${level}`, W / 2, H * 0.36, 44);
+    outlined(LEVELS[level - 1].name, W / 2, H * 0.36 + 34, 24);
     ctx.globalAlpha = 1;
   }
   if (palace && state === 'play' && palace.x > W - 60) outlined('Istana Madu sudah dekat!', W / 2, H * 0.3, 24);
@@ -1153,8 +1152,8 @@ function skinDot(id) {
 function renderBoard() {
   const list = ranked(), ol = $('board');
   ol.textContent = '';
-  const show = list.slice(0, 10), mine = list.findIndex(g => g.at === lastGameAt);
-  if (mine >= 10) show.push(list[mine]);
+  const show = list.slice(0, 5), mine = list.findIndex(g => g.at === lastGameAt);
+  if (mine >= 5) show.push(list[mine]);
   show.forEach(g => {
     const li = document.createElement('li'), me = g.at === lastGameAt;
     if (me) li.className = 'me';
@@ -1168,7 +1167,7 @@ function renderBoard() {
   $('boardEmpty').hidden = list.length > 0;
 
   const hl = $('hist'); hl.textContent = '';
-  history.slice(-6).reverse().forEach(g => {
+  history.slice(-3).reverse().forEach(g => {
     const li = document.createElement('li');
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name;
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = g.score + ' poin';
@@ -1182,7 +1181,17 @@ function renderBoard() {
   $('stBest').textContent = list.length ? list[0].score : 0;
   $('stEnds').textContent = history.filter(g => g.end).length;
   const rk = myRank();
-  $('oRank').textContent = rk && state === 'over' ? `Peringkat permainan ini: #${rk.pos} dari ${rk.of}` : '';
+  $('oRank').textContent = rk && state === 'over' ? ` · Peringkat #${rk.pos}` : '';
+}
+/* Bar info di bawah layar game */
+function setInfo() {
+  const lv = LEVELS[level - 1];
+  $('infoNum').textContent = level;
+  $('infoNum').style.background = lv.color;
+  $('infoTitle').textContent = `Level ${level}: ${lv.name}`;
+  $('infoText').textContent = state === 'ready'
+    ? (playerName ? `Hai ${playerName}! ` : '') + 'Ketuk layar atau tekan Spasi untuk terbang.'
+    : `${lv.info} ${lv.feat}.`;
 }
 function renderLevels() {
   const items = LEVELS.map((lv, i) => {
@@ -1211,6 +1220,38 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) flap(); }
 });
 $('again').addEventListener('click', () => { reset(); $('again').blur(); });
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function openTab(tab) {
+  tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = !on;
+  });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => { openTab(t); t.blur(); });
+  t.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      openTab(n); n.focus(); e.preventDefault();
+    }
+  });
+});
+/* Satu layar tanpa scroll: ukuran game menyesuaikan tinggi jendela */
+const stageEl = $('stage'), headEl = document.querySelector('header'), barEl = $('bar');
+function fit() {
+  const wide = innerWidth >= 760 && innerHeight >= 520;
+  document.body.classList.toggle('one', wide);
+  if (!wide) { stageEl.style.width = ''; frame.style.height = ''; return; }
+  const cs = getComputedStyle(document.body);
+  const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const availH = innerHeight - padY - headEl.offsetHeight - 12 - barEl.offsetHeight - 12 - 8;
+  const availW = Math.min(innerWidth, 1240) - padX - 340 - 28;
+  const fh = Math.max(300, Math.min(availH, availW / 0.75, 860));
+  frame.style.height = Math.floor(fh) + 'px';
+  stageEl.style.width = Math.floor(fh * 0.75) + 'px';
+}
+addEventListener('resize', fit);
 $('pname').addEventListener('input', e => {
   playerName = clean(e.target.value); store.set('name', playerName);
   if (state === 'ready') reset();
@@ -1258,7 +1299,7 @@ function start() {
   setToggle('musicBtn', musicOn, 'Musik nyala', 'Musik mati');
   setToggle('soundBtn', sfxOn, 'Efek nyala', 'Efek mati');
   $('pname').value = playerName;
-  initSky(); buildSkins(); resize(); reset(); renderBoard();
+  initSky(); buildSkins(); fit(); resize(); reset(); renderBoard();
   requestAnimationFrame(loop);
 }
 start();
