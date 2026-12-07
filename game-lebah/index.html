@@ -23,7 +23,6 @@ body{font:17px/1.5 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;paddin
 header{grid-column:1/-1;display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap}
 h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:700}
 header p{margin:0;max-width:40ch}
-.challenge{grid-column:1/-1;background:var(--pink);color:#fff;border:4px solid var(--line);border-radius:20px;padding:10px 16px;font-weight:600;box-shadow:0 5px 0 var(--shadow)}
 .stage{position:sticky;top:12px}
 .frame{position:relative;width:100%;aspect-ratio:3/4;border:4px solid var(--line);border-radius:28px;overflow:hidden;background:#7fd0ff;box-shadow:0 8px 0 var(--shadow);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -43,7 +42,7 @@ header p{margin:0;max-width:40ch}
 .row button{flex:1 1 120px}
 button{font:inherit;font-weight:600;font-size:17px;color:#3b2412;background:#fff;border:3px solid var(--line);border-radius:16px;min-height:46px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .08s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .go{background:var(--pink);color:#fff}
 .side{display:grid;gap:16px}
 .card{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 6px 0 var(--shadow)}
@@ -68,8 +67,6 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 .how{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .how li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
 .how svg{width:34px;height:34px}
-.share{margin-top:12px}
-.share textarea{width:100%;font:inherit;font-size:15px;border:3px solid var(--line);border-radius:14px;padding:8px 10px;resize:none;background:#fff;color:#3b2412}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.pill{animation:none}body{transition:none}}
 @media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}.stage,.side{max-width:480px;width:100%;margin:0 auto}}
@@ -81,9 +78,8 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 <main class="wrap">
   <header>
     <h1>Lebah Lulu</h1>
-    <p>Terbang melewati sarang madu, bunga raksasa, dan awas Venus penangkap lalat! Kumpulkan madu dan jadi juara di peringkat.</p>
+    <p>Terbang melewati sarang madu, bunga raksasa, dan awas Venus penangkap lalat! Kumpulkan madu dan jadi juara!</p>
   </header>
-  <div class="challenge" id="challenge" hidden></div>
 
   <div class="stage">
     <div class="frame" id="frame" aria-label="Layar permainan Lebah Lulu. Ketuk atau tekan spasi untuk terbang.">
@@ -99,10 +95,7 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
             <div><b id="oBest">0</b><span>Terbaik</span></div>
           </div>
           <p class="rankline" id="oRank"></p>
-          <div class="row">
-            <button class="go" id="again" type="button">Main lagi</button>
-            <button id="overShare" type="button">Bagikan</button>
-          </div>
+          <button class="go" id="again" type="button" style="width:100%">Main lagi</button>
         </div>
       </div>
     </div>
@@ -117,18 +110,10 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
     </section>
 
     <section class="card">
-      <h2 id="boardTitle">Peringkat</h2>
+      <h2>Peringkat</h2>
       <ol class="board" id="board"></ol>
       <p class="empty" id="boardEmpty">Belum ada skor. Main sekali, lalu namamu muncul di sini!</p>
-      <div class="row">
-        <button type="button" id="shareBtn">Bagikan ke teman</button>
-      </div>
-      <div class="share" id="sharebox" hidden>
-        <label for="shareText">Kirim pesan ini ke temanmu</label>
-        <textarea id="shareText" rows="4" readonly></textarea>
-        <div class="row" style="margin-top:8px"><button type="button" id="copyBtn">Salin</button></div>
-      </div>
-      <p class="note" id="boardNote"></p>
+      <p class="note" id="boardNote">Skor tersimpan di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
     </section>
 
     <section class="card">
@@ -156,7 +141,6 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px 14px;border
 
 <script>
 {
-const GAME_URL = 'https://claude.ai/artifact/SnZRUMWsfkeTAj124bGK4t';
 const $ = id => document.getElementById(id);
 const frame = $('frame'), cv = $('game'), ctx = cv.getContext('2d');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -365,8 +349,7 @@ function sfx(name) {
   if (name === 'honey') [660, 990, 1320].forEach((f, i) => tone(f, t + i * 0.07, 0.09, 'square', 0.05));
   if (name === 'snap') tone(300, t, 0.12, 'square', 0.06, null, 120);
   if (name === 'hit') tone(220, t, 0.35, 'sawtooth', 0.1, null, 60);
-  if (name === 'win') [72, 76, 79, 84].forEach((m, i) => tone(hz(m), t + i * 0.1, 0.18, 'square', 0.06));
-}
+  }
 /* Lagu original: siang (ceria, 132 bpm) & malam (nina bobo, 88 bpm).
    32 langkah per putaran (not 1/8), bass per 2 langkah. 0 = diam. */
 const SONGS = {
@@ -400,7 +383,7 @@ function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
 /* ================= Status permainan ================= */
 const FLOWER_COLORS = ['#ff5fa2', '#ff8a3d', '#a66bff', '#ff4d6d', '#2fa8ff'];
 let state, bee, pipes, parts, score, honey, best, easy, time = 0, shake, nextColor, overAt, mode, skin, playerName;
-let warnTimer = 0, seenTrap = false, challenge = null, beatChallenge = false;
+let warnTimer = 0, seenTrap = false;
 let stars = [], flies = [];
 
 function settings() {
@@ -422,7 +405,7 @@ function makePipe(x, gapY) {
   };
 }
 function reset() {
-  state = 'ready'; score = 0; honey = 0; shake = 0; nextColor = 0; warnTimer = 0; beatChallenge = false;
+  state = 'ready'; score = 0; honey = 0; shake = 0; nextColor = 0; warnTimer = 0;
   bee = { x: W * 0.3, y: H * 0.42, vy: 0, wing: 0, dead: false };
   pipes = [makePipe(W * 0.78, H * 0.45), makePipe(W * 0.78 + 240)];
   parts = [];
@@ -452,12 +435,11 @@ function showOver() {
   const isBest = score > best;
   if (isBest) { best = score; store.set('best', best); }
   saveLocalScore();
-  submitOnline();
   $('oScore').textContent = score;
   $('oBest').textContent = best;
   $('newBest').hidden = !isBest || score === 0;
   const n = score >= 40 ? 3 : score >= 20 ? 2 : score >= 8 ? 1 : 0;
-  $('overTitle').textContent = beatChallenge ? `Kamu mengalahkan ${challenge.name}!` : ['Aduh, Lulu menabrak!', 'Bagus sekali!', 'Hebat!', 'Luar biasa!'][n];
+  $('overTitle').textContent = ['Aduh, Lulu menabrak!', 'Bagus sekali!', 'Hebat!', 'Luar biasa!'][n];
   $('stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${i < n ? '#ffc400' : '#f1e6c8'}" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/></svg>`).join('');
   $('over').hidden = false;
   renderBoard();
@@ -503,11 +485,11 @@ function update(dt) {
     for (const p of pipes) {
       p.x -= speed * dt;
       if (p.trap && !seenTrap && p.x < W - 20) { seenTrap = true; warnTimer = 2.2; }
-      if (!p.scored && p.x < bee.x) { p.scored = true; score++; sfx('point'); checkChallenge(); }
+      if (!p.scored && p.x < bee.x) { p.scored = true; score++; sfx('point'); }
       if (p.honey && !p.honey.got) {
         const hy = p.y + p.honey.dy;
         if ((bee.x - p.x) ** 2 + (bee.y - hy) ** 2 < 30 * 30) {
-          p.honey.got = true; honey++; score++; sfx('honey'); checkChallenge();
+          p.honey.got = true; honey++; score++; sfx('honey');
           for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; parts.push({ x: p.x, y: hy, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.5, max: 0.5, kind: 'spark' }); }
         }
       }
@@ -534,12 +516,6 @@ function update(dt) {
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
   parts = parts.filter(p => p.life > 0);
   for (const f of flies) { f.a += dt * f.s; }
-}
-function checkChallenge() {
-  if (challenge && !beatChallenge && score > challenge.score) {
-    beatChallenge = true; sfx('win');
-    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; parts.push({ x: W / 2, y: 70, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.9, max: 0.9, kind: 'star' }); }
-  }
 }
 
 /* ================= Gambar dunia ================= */
@@ -739,15 +715,6 @@ function outlined(text, x, y, size) {
 }
 function drawHud() {
   if (state !== 'ready') outlined(String(score), W / 2, 78, 56);
-  if (challenge && state === 'play') {
-    ctx.font = '600 16px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center';
-    const t = beatChallenge ? `Kamu mengalahkan ${challenge.name}!` : `Target ${challenge.name}: ${challenge.score}`;
-    const w = ctx.measureText(t).width + 24;
-    ctx.fillStyle = beatChallenge ? '#ff5fa2' : 'rgba(255,255,255,.92)';
-    ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, 96, w, 28, 14); ctx.fill();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
-    ctx.fillStyle = beatChallenge ? '#fff' : L; ctx.fillText(t, W / 2, 116);
-  }
   if (warnTimer > 0) {
     ctx.globalAlpha = Math.min(1, warnTimer);
     outlined('Awas! Venus penangkap lalat!', W / 2, H * 0.5, Math.min(26, W / 16));
@@ -790,9 +757,8 @@ function buildSkins() {
 }
 
 /* ================= Peringkat ================= */
-let db = null, myId = null, canWrite = null, online = false, rows = [], localRows = [], onlineMine = 0, nameTimer = null;
+let localRows = [];
 const clean = v => String(v || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 14);
-const slug = v => clean(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'teman';
 
 function saveLocalScore() {
   const nm = playerName || 'Tanpa nama', key = nm.toLowerCase();
@@ -804,7 +770,6 @@ function saveLocalScore() {
   store.set('board', localRows);
 }
 function currentList() {
-  if (online) return rows.map(r => ({ ...r, me: r.id === myId }));
   const key = (playerName || 'Tanpa nama').toLowerCase();
   return localRows.map(r => ({ ...r, me: r.key === key }));
 }
@@ -814,7 +779,6 @@ function myRank() {
 }
 function renderBoard() {
   const list = currentList();
-  $('boardTitle').textContent = online ? 'Peringkat teman' : 'Peringkat di perangkat ini';
   const ol = $('board'); ol.textContent = '';
   const show = list.slice(0, 10);
   const mine = list.findIndex(r => r.me);
@@ -832,78 +796,7 @@ function renderBoard() {
   $('boardEmpty').hidden = list.length > 0;
   const rk = myRank();
   $('oRank').textContent = rk ? `Peringkat kamu: #${rk.pos} dari ${rk.of} pemain` : '';
-  $('sharebox').hidden || fillShare();
 }
-function setNote(t) { $('boardNote').textContent = t; }
-
-async function initOnline() {
-  const C = window.claude;
-  if (!C || typeof C.use !== 'function') { setNote('Peringkat online aktif saat game dibuka dari link Claude. Sekarang skor disimpan di perangkat ini.'); return; }
-  let user = null;
-  try { db = await C.use('db'); user = await C.use('user'); } catch (e) { db = null; }
-  if (!db) { setNote('Masuk ke Claude untuk melihat peringkat online. Sekarang skor disimpan di perangkat ini.'); return; }
-  try { myId = user ? await user.id() : null; canWrite = user ? await user.can('data.write') : null; } catch (e) {}
-  online = true; renderBoard();
-  setNote('Memuat peringkat...');
-  const timer = setTimeout(() => setNote('Peringkat online belum bisa dimuat. Coba lagi nanti.'), 10000);
-  db.collection('scores').orderBy('best', 'desc').limit(200).onSnapshot(snap => {
-    if (!snap.metadata.fromCache) clearTimeout(timer);
-    rows = snap.docs.map(d => {
-      const v = d.data() || {};
-      const b = Math.max(0, Math.min(9999, Math.floor(Number(v.best) || 0)));
-      return { id: d.id, name: clean(v.name) || 'Pemain', best: b, skin: skinById(v.skin).id };
-    }).sort((a, b) => b.best - a.best);
-    const me = rows.find(r => r.id === myId);
-    onlineMine = me ? me.best : 0;
-    if (onlineMine > best) { best = onlineMine; store.set('best', best); }
-    setNote(!myId || canWrite === false ? 'Kamu bisa melihat peringkat. Supaya skormu ikut tersimpan, minta pemilik game mengundangmu sebagai Editor. Kamu tetap bisa kirim link tantangan!' : 'Skor terbaikmu tersimpan otomatis setiap selesai main.');
-    renderBoard();
-  }, () => { clearTimeout(timer); online = false; setNote('Peringkat online tidak tersedia. Skor disimpan di perangkat ini.'); renderBoard(); });
-}
-async function submitOnline() {
-  if (!online || !db || !myId || canWrite === false) return;
-  if (score <= onlineMine && !(onlineMine > 0 && rows.find(r => r.id === myId && r.name !== (playerName || 'Pemain')))) return;
-  const newBest = Math.max(score, onlineMine);
-  try {
-    await db.collection('scores').doc(myId).set({ name: playerName || 'Pemain', best: newBest, skin, at: Date.now() });
-    onlineMine = newBest;
-  } catch (e) {
-    if (e && e.code === 'invalid_argument') { canWrite = false; setNote('Skormu belum bisa disimpan online. Minta pemilik game mengundangmu sebagai Editor. Link tantangan tetap bisa dikirim!'); }
-  }
-}
-async function pushName() {
-  if (!online || !db || !myId || canWrite === false || !onlineMine) return;
-  try { await db.collection('scores').doc(myId).update({ name: playerName || 'Pemain' }); } catch (e) {}
-}
-
-/* ================= Bagikan & tantangan ================= */
-function shareText() {
-  const rk = myRank(), nm = playerName || 'Aku', top = best;
-  const link = `${GAME_URL}#tantang-${slug(playerName || 'teman')}-${top}`;
-  const rankPart = rk ? ` dan peringkat #${rk.pos} dari ${rk.of}` : '';
-  return `${nm} main Lebah Lulu dapat skor ${top}${rankPart}! Berani kalahkan? Main di sini: ${link}`;
-}
-function fillShare() { $('shareText').value = shareText(); }
-function openShare() {
-  $('sharebox').hidden = false; fillShare();
-  copyShare();
-}
-async function copyShare() {
-  const t = $('shareText');
-  try { await navigator.clipboard.writeText(t.value); $('copyBtn').textContent = 'Tersalin!'; }
-  catch (e) { t.focus(); t.select(); $('copyBtn').textContent = 'Tekan Ctrl+C untuk menyalin'; }
-  setTimeout(() => { $('copyBtn').textContent = 'Salin'; }, 2200);
-}
-function readChallenge() {
-  const m = /^#tantang-([a-z0-9-]{1,20})-(\d{1,4})$/.exec(location.hash || '');
-  if (!m) return;
-  const name = m[1].split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-  challenge = { name, score: Number(m[2]) };
-  const box = $('challenge');
-  box.textContent = `${name} menantangmu! Skor yang harus dikalahkan: ${challenge.score}. Semangat!`;
-  box.hidden = false;
-}
-
 /* ================= Pengaturan ================= */
 function setMode(m) {
   mode = m; document.body.dataset.mode = m;
@@ -918,17 +811,13 @@ function setToggle(id, on, onText, offText) {
 /* ================= Kontrol ================= */
 frame.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); flap(); });
 window.addEventListener('keydown', e => {
-  if (e.target.matches('input, textarea')) return;
+  if (e.target.matches('input')) return;
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) flap(); }
 });
 $('again').addEventListener('click', () => { reset(); $('again').blur(); });
-$('overShare').addEventListener('click', () => { openShare(); $('sharebox').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); });
-$('shareBtn').addEventListener('click', openShare);
-$('copyBtn').addEventListener('click', copyShare);
 $('pname').addEventListener('input', e => {
   playerName = clean(e.target.value); store.set('name', playerName);
   if (state === 'ready') reset();
-  clearTimeout(nameTimer); nameTimer = setTimeout(pushName, 900);
   renderBoard();
 });
 $('nightBtn').addEventListener('click', e => { setMode(mode === 'malam' ? 'siang' : 'malam'); store.set('mode', mode); e.currentTarget.blur(); });
@@ -940,7 +829,8 @@ $('musicBtn').addEventListener('click', e => {
 $('soundBtn').addEventListener('click', e => { sfxOn = !sfxOn; store.set('sfx', sfxOn); setToggle('soundBtn', sfxOn, 'Efek nyala', 'Efek mati'); e.currentTarget.blur(); });
 
 /* ================= Mulai ================= */
-function start(saved) {
+function start() {
+  const saved = {};
   best = saved.best ?? store.get('best', 0);
   easy = saved.easy ?? store.get('easy', false);
   sfxOn = saved.sfx ?? store.get('sfx', true);
@@ -954,14 +844,10 @@ function start(saved) {
   setToggle('musicBtn', musicOn, 'Musik nyala', 'Musik mati');
   setToggle('soundBtn', sfxOn, 'Efek nyala', 'Efek mati');
   $('pname').value = playerName;
-  readChallenge();
   initSky(); buildSkins(); resize(); reset(); renderBoard();
   requestAnimationFrame(loop);
-  initOnline();
 }
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ best, easy, sfx: sfxOn, music: musicOn, skin, name: playerName, mode }));
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+start();
 }
 </script>
 </body>
