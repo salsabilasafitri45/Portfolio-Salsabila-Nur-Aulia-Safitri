@@ -380,6 +380,7 @@ function sfx(name) {
   if (name === 'snap') tone(300, t, 0.12, 'square', 0.06, null, 120);
   if (name === 'hit') tone(220, t, 0.35, 'sawtooth', 0.1, null, 60);
   if (name === 'power') [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * 0.05, 0.1, 'triangle', 0.08));
+  if (name === 'throw') tone(700, t, 0.15, 'triangle', 0.07, null, 350);
   if (name === 'pop') tone(900, t, 0.18, 'sine', 0.12, null, 200);
   if (name === 'level') [72, 76, 79, 84].forEach((m, i) => tone(hz(m), t + i * 0.09, 0.16, 'square', 0.06));
   if (name === 'win') [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => tone(hz(m), t + i * 0.13, i === 6 ? 0.5 : 0.18, 'square', 0.06));
@@ -423,7 +424,7 @@ const LEVELS = [
   { name: 'Taman Venus',      info: 'Venus penangkap lalat menggigit ke atas!', color: '#c4f07a', feat: 'Perisai gelembung: kebal 1 kali tabrakan' },
   { name: 'Sarang Bergoyang', info: 'Sarang madu naik turun.',                 color: '#ffcd3c', feat: 'Magnet madu: tetes madu mendekat sendiri' },
   { name: 'Sarang Laba-laba', info: 'Laba-laba bergelantungan di celah.',       color: '#d4b5ff', feat: 'Jam pasir: semua jadi pelan sebentar' },
-  { name: 'Badai Angin',      info: 'Angin mendorong Lulu naik dan turun!',    color: '#9fd8ff', feat: 'Madu emas: +5 poin sekaligus' }
+  { name: 'Badai Angin',      info: 'Angin bertiup dan burung melempar cacing!', color: '#9fd8ff', feat: 'Madu emas: +5 poin sekaligus' }
 ];
 const PER_LEVEL = 10, FINISH = PER_LEVEL * LEVELS.length;
 const levelOf = sc => Math.min(LEVELS.length, Math.floor(sc / PER_LEVEL) + 1);
@@ -436,6 +437,7 @@ const ITEMS = [
   { id: 'emas',    from: 5, name: 'Madu emas' }
 ];
 let shield = false, invuln = 0, magnetT = 0, slowT = 0, toast = null;
+let bird = null, worms = [];
 const wind = { t: 0, dir: 1, phase: 'tenang' };
 let stars = [], flies = [];
 
@@ -470,7 +472,7 @@ function makePipe(x, gapY) {
 function reset() {
   state = 'ready'; score = 0; honey = 0; shake = 0; nextColor = 0;
   level = 1; bannerT = 0; palace = null; endT = 0; ended = false; wind.t = 0; wind.phase = 'tenang';
-  shield = false; invuln = 0; magnetT = 0; slowT = 0; toast = null;
+  shield = false; invuln = 0; magnetT = 0; slowT = 0; toast = null; bird = null; worms = [];
   bee = { x: W * 0.3, y: H * 0.42, vy: 0, wing: 0, dead: false, scale: 1 };
   pipes = [makePipe(W * 0.78, H * 0.45), makePipe(W * 0.78 + 240)];
   parts = [];
@@ -499,6 +501,32 @@ function flap() {
   bee.vy = settings().flap; bee.wing = 1;
   sfx('flap');
   for (let i = 0; i < 4; i++) parts.push({ x: bee.x - 14, y: bee.y + 8, vx: -60 - Math.random() * 60, vy: 40 + Math.random() * 60, life: 0.4, max: 0.4, kind: 'puff' });
+}
+/* Burung (level 5): melayang di kanan atas dan melempar cacing ke arah Lulu */
+function updateBird(dt) {
+  const k = slowT > 0 ? 0.55 : 1;
+  if (level >= 5 && !palace && bannerT <= 0 && !bird) bird = { x: W + 60, y: 190, cd: 1.8, warn: false, leaving: false };
+  if (bird) {
+    if (palace) bird.leaving = true;
+    if (bird.leaving) { bird.x += 180 * dt; bird.y -= 60 * dt; if (bird.x > W + 80) bird = null; }
+    else {
+      bird.x += (W - 62 - bird.x) * Math.min(1, dt * 2);
+      bird.y = 185 + Math.sin(time * 1.7) * 26;
+      bird.cd -= dt * k;
+      bird.warn = bird.cd < 0.7;
+      if (bird.cd <= 0) {
+        // lempar cacing: diarahkan ke posisi Lulu saat ini (melengkung karena gravitasi)
+        const x0 = bird.x - 24, y0 = bird.y + 2, g = 520, vx = easy ? -200 : -250;
+        const tt = Math.max(0.6, (x0 - bee.x) / -vx);
+        const vy = Math.max(-420, Math.min(320, (bee.y - y0 - 0.5 * g * tt * tt) / tt));
+        worms.push({ x: x0, y: y0, vx, vy, g, rot: 0 });
+        bird.cd = easy ? 3.4 : 2.6; bird.warn = false; sfx('throw');
+      }
+    }
+  }
+  for (const w of worms) { w.vy += w.g * dt * k; w.x += w.vx * dt * k; w.y += w.vy * dt * k; w.rot += dt * 7 * k; }
+  worms = worms.filter(w => w.x > -40 && w.y < GROUND + 10);
+  if (invuln <= 0) for (const w of worms) if ((bee.x - w.x) ** 2 + (bee.y - w.y) ** 2 < 24 * 24) { gameOver(); break; }
 }
 function takeItem(id, x, y) {
   sfx('power');
@@ -636,6 +664,7 @@ function update(dt) {
       else if (k < 3.9) { wind.phase = 'tiup'; bee.vy += wind.dir * (easy ? 450 : 700) * dt; }
       else wind.phase = 'tenang';
     } else wind.phase = 'tenang';
+    updateBird(dt);
     if (skin === 'disko' && Math.random() < 0.5) parts.push({ x: bee.x - 18, y: bee.y + (Math.random() - 0.5) * 20, vx: -90, vy: (Math.random() - 0.5) * 40, life: 0.5, max: 0.5, kind: 'disco', hue: Math.random() * 360 });
   }
   if ((state === 'play' || state === 'falling') && bee.y > GROUND - 16) {
@@ -865,6 +894,43 @@ function drawPalace() {
   ctx.font = '700 16px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = L;
   ctx.fillText('Istana Madu', px, GROUND - 108);
 }
+function drawWorm(x, y, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  for (let i = 3; i >= 0; i--) E(ctx, -i * 7, Math.sin(time * 14 + i) * 2.5, 6.5 - i * 0.6, 6.5 - i * 0.6, 0, i % 2 ? '#ff8fb1' : '#ff6f9c', L, 2);
+  E(ctx, 1, -2, 1.6, 1.6, 0, L); E(ctx, 4, -1, 1.6, 1.6, 0, L);
+  ctx.restore();
+}
+function drawBird() {
+  for (const w of worms) drawWorm(w.x, w.y, w.rot);
+  if (!bird) return;
+  const x = bird.x, y = bird.y, wing = Math.sin(time * (bird.warn ? 22 : 10)) * 0.6;
+  // ekor
+  poly(ctx, [[x + 18, y - 2], [x + 34, y - 10], [x + 32, y + 2], [x + 36, y + 10], [x + 18, y + 6]], '#2f7fd6', L, 2.5);
+  // badan & perut
+  E(ctx, x, y, 24, 20, 0, '#4da3ff', L, 3);
+  E(ctx, x - 4, y + 7, 14, 10, 0, '#e9f6ff');
+  // jambul
+  poly(ctx, [[x - 2, y - 19], [x + 2, y - 30], [x + 6, y - 19]], '#2f7fd6', L, 2);
+  poly(ctx, [[x + 4, y - 19], [x + 11, y - 27], [x + 11, y - 16]], '#2f7fd6', L, 2);
+  // sayap mengepak
+  ctx.save(); ctx.translate(x + 6, y - 2); ctx.rotate(-0.3 + wing);
+  E(ctx, 6, -6, 13, 8, -0.4, '#2f7fd6', L, 2.5); ctx.restore();
+  // mata (menghadap kiri) & alis
+  E(ctx, x - 10, y - 6, 6, 7, 0, '#fff', L, 2);
+  E(ctx, x - 12, y - 5, 3, 3.6, 0, L);
+  E(ctx, x - 13, y - 7, 1.2, 1.2, 0, '#fff');
+  ctx.lineWidth = 2.5; ctx.strokeStyle = L;
+  ctx.beginPath(); ctx.moveTo(x - 17, y - 15); ctx.lineTo(x - 6, y - 12); ctx.stroke();
+  E(ctx, x - 6, y + 5, 3.5, 2.2, 0, 'rgba(255,95,162,.7)');
+  // paruh (+ cacing di paruh saat bersiap melempar)
+  poly(ctx, [[x - 20, y - 2], [x - 34, y + 2], [x - 20, y + 6]], '#ff9f1a', L, 2.5);
+  if (bird.warn) {
+    drawWorm(x - 36, y + 4, Math.PI);
+    outlined('!', x, y - 36, 26);
+  }
+  // kaki kecil
+  ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 4, y + 19); ctx.lineTo(x - 6, y + 25); ctx.moveTo(x + 4, y + 19); ctx.lineTo(x + 2, y + 25); ctx.stroke();
+}
 function drawWind() {
   if (wind.phase === 'tenang') return;
   const d = wind.dir;
@@ -981,13 +1047,13 @@ function drawHud() {
   if (bannerT > 0 && state === 'play') {
     const lv = LEVELS[level - 1], a = Math.min(1, bannerT * 2, (2.8 - bannerT) * 4 + 0.2);
     ctx.globalAlpha = Math.max(0, a);
-    const bw = Math.min(W - 40, 320), bx = W / 2 - bw / 2, by = H * 0.31;
+    const bw = Math.min(W - 24, 360), bx = W / 2 - bw / 2, by = H * 0.31;
     rr(bx, by, bw, 130, 22); ctx.fillStyle = lv.color; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = L; ctx.stroke();
     ctx.textAlign = 'center'; ctx.fillStyle = L;
     ctx.font = '700 34px Fredoka, system-ui, sans-serif'; ctx.fillText(`Level ${level}`, W / 2, by + 40);
     ctx.font = '700 20px Fredoka, system-ui, sans-serif'; ctx.fillText(lv.name, W / 2, by + 66);
     ctx.font = '600 15px Fredoka, system-ui, sans-serif'; ctx.fillText(lv.info, W / 2, by + 90);
-    ctx.font = '700 14px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#c2185b'; ctx.fillText('Fitur baru: ' + lv.feat.split(':')[0], W / 2, by + 115);
+    ctx.font = '700 14px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#c2185b'; ctx.fillText(lv.feat, W / 2, by + 115);
     ctx.globalAlpha = 1;
   }
   if (palace && state === 'play' && palace.x > W - 60) outlined('Istana Madu sudah dekat!', W / 2, H * 0.3, 24);
@@ -1011,6 +1077,7 @@ function draw() {
       E(ctx, bee.x - 12, bee.y - 16, 7, 4, -0.6, 'rgba(255,255,255,.8)');
     }
   }
+  drawBird();
   drawWind();
   drawHud();
   ctx.restore();
@@ -1061,7 +1128,7 @@ function myRank() {
   return i < 0 ? null : { pos: i + 1, of: list.length };
 }
 function fmtWhen(ms) {
-  if (!ms) return 'Waktu tidak tercatat';
+  if (!ms || ms < 1e11) return 'Waktu tidak tercatat';
   const d = new Date(ms), now = new Date();
   const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   if (d.toDateString() === now.toDateString()) return 'Hari ini, ' + jam;
@@ -1111,7 +1178,7 @@ function renderBoard() {
 function renderLevels() {
   const items = LEVELS.map((lv, i) => {
     const n = i + 1, cls = ended || n < level ? 'done' : n === level ? 'now' : '';
-    return `<li class="${cls}"><b style="background:${lv.color}">${n}</b><strong>Level ${n}: ${lv.name}</strong><span>Poin ${(n - 1) * PER_LEVEL}–${n * PER_LEVEL - 1}. ${lv.info}</span><span class="feat">Fitur baru: ${lv.feat}</span></li>`;
+    return `<li class="${cls}"><b style="background:${lv.color}">${n}</b><strong>Level ${n}: ${lv.name}</strong><span>Poin ${(n - 1) * PER_LEVEL}–${n * PER_LEVEL - 1}. ${lv.info}</span><span class="feat">${lv.feat}</span></li>`;
   });
   items.push(`<li class="${ended ? 'now' : ''}"><b style="background:#ffb300">50</b><strong>Ending: Istana Madu</strong><span>Capai poin ${FINISH} dan antar Lulu pulang!</span></li>`);
   $('levels').innerHTML = items.join('');
