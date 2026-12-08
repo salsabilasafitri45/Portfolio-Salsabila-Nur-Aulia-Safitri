@@ -47,8 +47,15 @@ header p{margin:0;font-weight:500}
 .ov-line{margin:0;font-size:15px;line-height:1.35;grid-column:1}
 .ov-line b{font-size:17px}
 .over .go{grid-column:2;grid-row:2/span 2;padding:4px 18px;min-height:44px}
-button{font:inherit;font-weight:600;font-size:17px;color:#3b2412;background:#fff;border:3px solid var(--line);border-radius:16px;min-height:46px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .08s}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button{font:inherit;font-weight:600;font-size:17px;color:#3b2412;background:#fff;border:3px solid var(--line);border-radius:16px;min-height:46px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s ease,background-color .25s ease,color .25s ease,border-color .25s ease}
+@media (hover:hover){button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--line)}}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line);transition-duration:.06s}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.06)}60%{transform:rotate(5deg) scale(1.06)}}
+.card:not([hidden]){animation:rise .32s cubic-bezier(.25,1.2,.4,1)}
+.info:not([hidden]),.story:not([hidden]),.over:not([hidden]){animation:fade .3s ease-out}
+.card,.bar,.frame{transition:background-color .4s ease,border-color .4s ease,box-shadow .4s ease}
 button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .go{background:var(--pink);color:#fff}
 /* panel bertab */
@@ -58,8 +65,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .tabs button.new::after{content:"";position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#e0283c;border:3px solid var(--line)}
 .worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .worlds button{display:grid;gap:2px;text-align:left;padding:0 0 8px;overflow:hidden;min-height:0}
-.worlds .sw{display:block;height:100px;border-bottom:3px solid var(--line);background:#cfeaff}
-.worlds .sw img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.worlds .sw{display:block;height:100px;border-bottom:3px solid var(--line);background:#cfeaff;overflow:hidden}
+.worlds .sw img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 70%;transition:transform .5s cubic-bezier(.25,1,.4,1)}
+@media (hover:hover){.worlds button:hover:not(:disabled) img{transform:scale(1.07)}.skins button:hover canvas{animation:wiggle .55s ease-in-out}}
 .worlds strong{padding:6px 12px 0;font-size:17px;line-height:1.2}
 .worlds small{padding:0 12px;font-size:14px;font-weight:500;line-height:1.3}
 .worlds button[aria-pressed=true]{border-color:var(--pink);box-shadow:0 4px 0 var(--pink);background:#ffe27a}
@@ -103,6 +111,13 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:9px 14px;border:
 .switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;border:2.5px solid #3b2412;background:radial-gradient(circle at 34% 30%,#fffbd0 0 16%,#ffe14d 42%,#f5a400 100%);box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.3,1.5,.6,1)}
 .switch[aria-checked=true] .trk{background:#3fae46}
 .switch[aria-checked=true] .knob{transform:translateX(32px)}
+.seg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;background:#fff;color:#3b2412;border:3px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);padding:7px 8px 7px 14px;font-weight:600;font-size:17px;transition:background-color .25s}
+.seg-head{display:flex;align-items:center;gap:12px}
+.seg-track{--n:3;--i:0;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));flex:0 1 250px;min-width:200px;margin-left:auto;padding:3px;border-radius:19px;background:#7a4a26;border:3px solid #ff9a1f;box-shadow:inset 0 4px 0 rgba(0,0,0,.28),0 0 0 2px #3b2412}
+.seg-knob{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:14px;border:2.5px solid #3b2412;background:radial-gradient(circle at 30% 28%,#fffbd0 0 14%,#ffe14d 45%,#f5a400 100%);box-shadow:0 2px 0 rgba(0,0,0,.25);transform:translateX(calc(100% * var(--i)));transition:transform .32s cubic-bezier(.3,1.45,.55,1)}
+.seg-track button{position:relative;z-index:1;min-height:32px;padding:2px 4px;border:0;border-radius:14px;background:transparent;box-shadow:none;color:#fff7e0;font-size:15px;transition:color .25s}
+.seg-track button[aria-checked=true]{color:#3b2412}
+.seg-track button:hover:not(:disabled),.seg-track button:active:not(:disabled){transform:none;box-shadow:none}
 .switch .ic-on{display:none}.switch[aria-checked=true] .ic-on{display:inline}.switch[aria-checked=true] .ic-off{display:none}
 .how{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
 .how li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center}
@@ -126,19 +141,19 @@ body.one .side{height:100%}
 @media (max-width:1060px){.tabs button{font-size:14px}}
 @media (max-width:759px){.wrap{grid-template-columns:minmax(0,1fr)}.stage,.side{width:100%;max-width:480px;margin:0 auto}.side{grid-template-rows:auto auto}.card{overflow:visible}}
 @media (max-width:420px){.skins canvas{width:60px;height:47px}.tabs{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:14px;padding:4px 2px}}
-@media (prefers-reduced-motion:reduce){body{transition:none}}
+@media (prefers-reduced-motion:reduce){body{transition:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body data-mode="siang">
 <main class="wrap">
   <header>
-    <h1>Lebah Lulu</h1>
-    <p>Bantu Lulu melewati 5 level sampai ke Istana Madu. Setiap 10 poin naik satu level!</p>
+    <h1 data-t="title">Lebah Lulu</h1>
+    <p data-t="tagline">Bantu Lulu melewati 5 level sampai ke Istana Madu. Setiap 10 poin naik satu level!</p>
   </header>
 
   <div class="stage" id="stage">
-    <div class="frame" id="frame" aria-label="Layar permainan Lebah Lulu. Ketuk atau tekan spasi untuk terbang.">
+    <div class="frame" id="frame" data-ta="frameLabel" aria-label="Layar permainan Lebah Lulu. Ketuk atau tekan spasi untuk terbang.">
       <canvas id="game"></canvas>
     </div>
     <div class="bar" id="bar">
@@ -151,79 +166,80 @@ body.one .side{height:100%}
         <p id="storyText"></p>
         <div class="st-row">
           <span class="dots" id="storyDots" aria-hidden="true"></span>
-          <button type="button" id="storySkip">Lewati</button>
+          <button type="button" id="storySkip" data-t="skip">Lewati</button>
           <button type="button" class="go" id="storyNext">Lanjut</button>
         </div>
       </div>
       <div class="over" id="over" hidden>
         <h2 id="overTitle">Aduh, Lulu menabrak!</h2>
         <div class="stars" id="stars"></div>
-        <p class="ov-line">Skor <b id="oScore">0</b> · <span id="oBestWrap">Terbaik <b id="oBest">0</b></span><span class="badge" id="newBest" hidden>Rekor baru!</span></p>
+        <p class="ov-line"><span data-t="score">Skor</span> <b id="oScore">0</b> · <span id="oBestWrap"><span data-t="best">Terbaik</span> <b id="oBest">0</b></span><span class="badge" id="newBest" data-t="newBest" hidden>Rekor baru!</span></p>
         <p class="ov-line"><span id="oLevel"></span><span id="oRank"></span></p>
-        <button class="go" id="again" type="button">Main lagi</button>
+        <button class="go" id="again" type="button" data-t="again">Main lagi</button>
       </div>
     </div>
   </div>
 
   <aside class="side">
     <div class="tabs" role="tablist" aria-label="Menu">
-      <button type="button" role="tab" id="t-pemain" aria-controls="p-pemain" aria-selected="true">Kostum</button>
-      <button type="button" role="tab" id="t-dunia" aria-controls="p-dunia" aria-selected="false">Dunia</button>
-      <button type="button" role="tab" id="t-peringkat" aria-controls="p-peringkat" aria-selected="false">Peringkat</button>
-      <button type="button" role="tab" id="t-level" aria-controls="p-level" aria-selected="false">Level</button>
-      <button type="button" role="tab" id="t-atur" aria-controls="p-atur" aria-selected="false">Pengaturan</button>
+      <button type="button" role="tab" id="t-pemain" data-t="tabSkin" aria-controls="p-pemain" aria-selected="true">Kostum</button>
+      <button type="button" role="tab" id="t-dunia" data-t="tabWorld" aria-controls="p-dunia" aria-selected="false">Dunia</button>
+      <button type="button" role="tab" id="t-peringkat" data-t="tabRank" aria-controls="p-peringkat" aria-selected="false">Peringkat</button>
+      <button type="button" role="tab" id="t-level" data-t="tabLevel" aria-controls="p-level" aria-selected="false">Level</button>
+      <button type="button" role="tab" id="t-atur" data-t="tabSet" aria-controls="p-atur" aria-selected="false">Pengaturan</button>
     </div>
 
     <section class="card" role="tabpanel" id="p-pemain" aria-labelledby="t-pemain">
-      <h2>Kostum Lulu</h2>
-      <label for="pname">Nama kamu</label>
-      <input type="text" id="pname" maxlength="14" placeholder="Tulis namamu" autocomplete="nickname">
-      <div class="skins" id="skins" role="group" aria-label="Pilih kostum lebah"></div>
+      <h2 data-t="skinTitle">Kostum Lulu</h2>
+      <label for="pname" data-t="yourName">Nama kamu</label>
+      <input type="text" id="pname" maxlength="14" data-tp="namePh" placeholder="Tulis namamu" autocomplete="nickname">
+      <div class="skins" id="skins" role="group" data-ta="skinGroup" aria-label="Pilih kostum lebah"></div>
     </section>
 
     <section class="card" role="tabpanel" id="p-dunia" aria-labelledby="t-dunia" hidden>
-      <h2>Pilih dunia</h2>
+      <h2 data-t="worldTitle">Pilih dunia</h2>
       <p class="note" id="worldNote" style="margin:0 0 10px"></p>
       <div class="worlds" id="worlds"></div>
     </section>
 
     <section class="card" role="tabpanel" id="p-peringkat" aria-labelledby="t-peringkat" hidden>
       <div class="stats">
-        <div><b id="stGames">0</b><span>Kali main</span></div>
-        <div><b id="stBest">0</b><span>Skor tertinggi</span></div>
-        <div><b id="stEnds">0</b><span>Kali tamat</span></div>
+        <div><b id="stGames">0</b><span data-t="stGames">Kali main</span></div>
+        <div><b id="stBest">0</b><span data-t="stBest">Skor tertinggi</span></div>
+        <div><b id="stEnds">0</b><span data-t="stEnds">Kali tamat</span></div>
       </div>
-      <h3 style="margin-top:0">5 skor tertinggi</h3>
+      <h3 style="margin-top:0" data-t="top5">5 skor tertinggi</h3>
       <ol class="board" id="board"></ol>
-      <p class="empty" id="boardEmpty">Belum ada permainan. Main sekali, lalu namamu muncul di sini!</p>
-      <h3>Riwayat main terakhir</h3>
+      <p class="empty" id="boardEmpty" data-t="boardEmpty">Belum ada permainan. Main sekali, lalu namamu muncul di sini!</p>
+      <h3 data-t="recent">Riwayat main terakhir</h3>
       <ul class="hist" id="hist"></ul>
-      <p class="empty" id="histEmpty">Setiap permainan akan tercatat di sini.</p>
-      <button type="button" class="danger" id="clearBtn">Hapus semua data peringkat</button>
+      <p class="empty" id="histEmpty" data-t="histEmpty">Setiap permainan akan tercatat di sini.</p>
+      <button type="button" class="danger" id="clearBtn" data-t="clear">Hapus semua data peringkat</button>
     </section>
 
     <section class="card" role="tabpanel" id="p-level" aria-labelledby="t-level" hidden>
       <ul class="how">
-        <li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#7fd0ff" stroke="#3b2412" stroke-width="3"/><path d="M20 28V13m-6 6 6-6 6 6" fill="none" stroke="#3b2412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ketuk, klik, atau tekan Spasi supaya Lulu naik.</span></li>
-        <li><svg viewBox="0 0 40 40"><path d="M20 5C26 15 30 20 30 25a10 10 0 0 1-20 0c0-5 4-10 10-20z" fill="#ffb300" stroke="#3b2412" stroke-width="3"/></svg><span>Lewati celah +1 poin. Setiap 10 poin naik level.</span></li>
+        <li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#7fd0ff" stroke="#3b2412" stroke-width="3"/><path d="M20 28V13m-6 6 6-6 6 6" fill="none" stroke="#3b2412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="how1">Ketuk, klik, atau tekan Spasi supaya Lulu naik.</span></li>
+        <li><svg viewBox="0 0 40 40"><path d="M20 5C26 15 30 20 30 25a10 10 0 0 1-20 0c0-5 4-10 10-20z" fill="#ffb300" stroke="#3b2412" stroke-width="3"/></svg><span data-t="how2">Lewati celah +1 poin. Setiap 10 poin naik level.</span></li>
       </ul>
       <ol class="levels" id="levels"></ol>
       <div class="replay">
-        <button type="button" id="watchStart">Tonton cerita awal</button>
-        <button type="button" id="watchEnd" hidden>Tonton cerita tamat</button>
+        <button type="button" id="watchStart" data-t="watchStart">Tonton cerita awal</button>
+        <button type="button" id="watchEnd" data-t="watchEnd" hidden>Tonton cerita tamat</button>
       </div>
     </section>
 
     <section class="card" role="tabpanel" id="p-atur" aria-labelledby="t-atur" hidden>
-      <h2>Pengaturan</h2>
+      <h2 data-t="setTitle">Pengaturan</h2>
       <div class="toggles">
         <button type="button" class="switch" role="switch" id="nightBtn" aria-checked="false"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><g class="ic-on"><path d="M27 7a14 14 0 1 0 6 21A12 12 0 0 1 27 7z" fill="#fff0aa" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/></g><g class="ic-off"><circle cx="20" cy="20" r="10" fill="#ffd21f" stroke="#3b2412" stroke-width="3"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5 32 32M8 32l3.5-3.5M28.5 11.5 32 8" stroke="#f2a900" stroke-width="3" stroke-linecap="round"/></g></svg><span class="lbl">Mode siang</span><span class="trk"><span class="knob"></span></span></button>
-        <button type="button" class="switch" role="switch" id="easyBtn" aria-checked="false"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6c5 4 8 8 8 13a8 8 0 0 1-16 0c0-5 3-9 8-13z" fill="#7bd35a" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/><path d="M20 34V16" stroke="#3b2412" stroke-width="3" stroke-linecap="round"/></svg><span class="lbl">Mode normal</span><span class="trk"><span class="knob"></span></span></button>
+        <div class="seg"><span class="seg-head"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true" style="width:30px;height:30px;flex:0 0 auto"><path d="M20 5l4.5 9.5 10.5 1.3-7.7 7.2 2 10.4L20 28.3l-9.3 5.1 2-10.4L5 15.8l10.5-1.3z" fill="#ffc400" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/></svg><span id="diffLbl" data-t="diff">Tingkat kesulitan</span></span><span class="seg-track" id="diffSeg" role="radiogroup" aria-labelledby="diffLbl"><span class="seg-knob" aria-hidden="true"></span><button type="button" role="radio" data-v="mudah" data-t="mudah">Mudah</button><button type="button" role="radio" data-v="normal" data-t="normal">Normal</button><button type="button" role="radio" data-v="sulit" data-t="sulit">Sulit</button></span></div>
         <button type="button" class="switch" role="switch" id="musicBtn" aria-checked="true"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 28V9l16-4v19" fill="none" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/><ellipse cx="12" cy="29" rx="6" ry="5" fill="#ff5fa2" stroke="#3b2412" stroke-width="3"/><ellipse cx="28" cy="25" rx="6" ry="5" fill="#ff5fa2" stroke="#3b2412" stroke-width="3"/></svg><span class="lbl">Musik nyala</span><span class="trk"><span class="knob"></span></span></button>
         <button type="button" class="switch" role="switch" id="soundBtn" aria-checked="true"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h7l9-7v24l-9-7H6z" fill="#7fd0ff" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/><path d="M27 14c3 3 3 9 0 12M31 10c5 5 5 15 0 20" fill="none" stroke="#3b2412" stroke-width="3" stroke-linecap="round"/></svg><span class="lbl">Efek suara nyala</span><span class="trk"><span class="knob"></span></span></button>
+        <div class="seg"><span class="seg-head"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true" style="width:30px;height:30px;flex:0 0 auto"><circle cx="20" cy="20" r="15" fill="#7fd0ff" stroke="#3b2412" stroke-width="3"/><path d="M10 13c3-3 8-3 9 0s-2 6-6 6-5-3-3-6zM22 24c2-2 7-2 8 1s-2 5-5 5-5-3-3-6z" fill="#7bd35a" stroke="#3b2412" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="14" cy="11" rx="3" ry="1.6" fill="#fff" opacity=".7"/></svg><span id="langLbl" data-t="lang">Bahasa</span></span><span class="seg-track" id="langSeg" style="--n:2" role="radiogroup" aria-labelledby="langLbl"><span class="seg-knob" aria-hidden="true"></span><button type="button" role="radio" data-v="id" lang="id">Indonesia</button><button type="button" role="radio" data-v="en" lang="en">English</button></span></div>
       </div>
-      <p class="note">Mode mudah: celah lebih lebar dan lebih pelan, cocok untuk adik kecil.</p>
-      <p class="note">Semua permainan tersimpan otomatis di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
+      <p class="note" id="diffNote"></p>
+      <p class="note" data-t="saveNote">Semua permainan tersimpan otomatis di perangkat ini. Pakai nama berbeda kalau main bergantian.</p>
     </section>
   </aside>
 </main>
@@ -241,14 +257,88 @@ const store = {
   set(k, v) { try { localStorage.setItem('lulu-' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
+
+/* ================= Bahasa: Indonesia & English ================= */
+const T = {
+  id: {
+    title: 'Lebah Lulu', tagline: 'Bantu Lulu melewati 5 level sampai ke Istana Madu. Setiap 10 poin naik satu level!',
+    frameLabel: 'Layar permainan Lebah Lulu. Ketuk atau tekan spasi untuk terbang.',
+    skip: 'Lewati', next: 'Lanjut', letsHelp: 'Ayo bantu!', done: 'Selesai', seeScore: 'Lihat skor',
+    score: 'Skor', best: 'Terbaik', newBest: 'Rekor baru!', again: 'Main lagi',
+    tabSkin: 'Kostum', tabWorld: 'Dunia', tabRank: 'Peringkat', tabLevel: 'Level', tabSet: 'Pengaturan',
+    skinTitle: 'Kostum Lulu', yourName: 'Nama kamu', namePh: 'Tulis namamu', skinGroup: 'Pilih kostum lebah',
+    worldTitle: 'Pilih dunia', worldOpen: 'Dunia baru sudah terbuka. Pilih tempat bermainmu!', worldLocked: 'Capai level 5 untuk membuka 3 dunia baru!', locked: 'Terkunci: capai level 5 dulu',
+    stGames: 'Kali main', stBest: 'Skor tertinggi', stEnds: 'Kali tamat', top5: '5 skor tertinggi',
+    boardEmpty: 'Belum ada permainan. Main sekali, lalu namamu muncul di sini!', recent: 'Riwayat main terakhir', histEmpty: 'Setiap permainan akan tercatat di sini.',
+    clear: 'Hapus semua data peringkat', clearSure: 'Yakin? Tekan sekali lagi untuk menghapus',
+    how1: 'Ketuk, klik, atau tekan Spasi supaya Lulu naik.', how2: 'Lewati celah +1 poin. Setiap 10 poin naik level.',
+    watchStart: 'Tonton cerita awal', watchEnd: 'Tonton cerita tamat',
+    setTitle: 'Pengaturan', night: 'Mode malam', day: 'Mode siang', musicOn: 'Musik nyala', musicOff: 'Musik mati', sfxOn: 'Efek suara nyala', sfxOff: 'Efek suara mati',
+    diff: 'Tingkat kesulitan', mudah: 'Mudah', normal: 'Normal', sulit: 'Sulit', lang: 'Bahasa',
+    note_mudah: 'Mudah: celah lebih lebar dan lebih pelan, cocok untuk adik kecil.',
+    note_normal: 'Normal: tantangan yang pas untuk semua pemain.',
+    note_sulit: 'Sulit: celah lebih sempit, lebih cepat, dan burung lebih sering melempar. Untuk para jagoan!',
+    saveNote: 'Semua permainan tersimpan otomatis di perangkat ini. Pakai nama berbeda kalau main bergantian.',
+    tapFly: 'Ketuk layar atau tekan Spasi untuk terbang.', hi: n => `Hai ${n}! `, friend: 'teman', noname: 'Tanpa nama',
+    overT: ['Aduh, Lulu menabrak!', 'Bagus sekali!', 'Hebat!', 'Luar biasa!'], theEnd: 'Tamat! Hore!', palace: 'Istana Madu', rank: n => ` · Peringkat #${n}`,
+    justNow: ' (barusan)', finished: 'Tamat', finishedX: 'Tamat!', pts: n => `${n} poin`, honey: n => `${n} madu`,
+    noTime: 'Waktu tidak tercatat', today: 'Hari ini, ', locale: 'id-ID',
+    lvPts: (a, b) => `Poin ${a}–${b}.`, endTitle: 'Ending: Istana Madu', endInfo: n => `Capai poin ${n} dan antar Lulu pulang!`,
+    tNewWorld: 'Dunia baru terbuka! Lihat tab Dunia', tShield: 'Perisai gelembung aktif!', tMagnet: 'Magnet madu 7 detik!', tSlow: 'Waktu melambat!', tGold: 'Madu emas +5!', tPop: 'Aduh, pusing! Perisainya pecah...',
+    windDown: 'Angin ke bawah!', windUp: 'Angin ke atas!', palaceNear: 'Istana Madu sudah dekat!', hShield: 'Perisai', hMagnet: 'Magnet', hSlow: 'Pelan',
+    st: ['Ini Lulu, lebah kecil dari Istana Madu yang megah!', 'Tiba-tiba badai datang! WUUUSH! Lulu terlempar jauh sekali!', 'BRUK! Lulu jatuh di kebun asing. Istana Madu jauh sekali...',
+      n => `Hai ${n}! Jalannya penuh rintangan. Bantu Lulu pulang, yuk!`,
+      'HORE! Gerbang Istana Madu terbuka. Lulu sampai di rumah!', 'Ratu Lebah dan teman-teman langsung memeluk Lulu erat-erat!', 'Lalu ada pesta madu besar-besaran. Semua lebah menari!',
+      n => `Terima kasih, ${n}! Kamu pahlawan Lulu!`],
+    bWee: 'Wiii, asyik!', bHelp: 'Tolooong!', bWhere: 'Rumahku di mana?', bAsk: 'Bantu aku pulang, ya?', bHome: 'Aku pulang!', bWelcome: 'Selamat datang, Lulu!', bThanks: 'Terima kasih banyak!',
+    tapStart: 'Ketuk untuk mulai!', hero: 'Kamu pahlawan!', pWhoosh: 'WUUUSH!', pBonk: 'BRUK!', pHooray: 'HORE!', pHug: 'PELUK ERAT!', pParty: 'PESTA MADU!'
+  },
+  en: {
+    title: 'Lulu the Bee', tagline: 'Help Lulu fly through 5 levels to the Honey Palace. Every 10 points is a new level!',
+    frameLabel: 'Lulu the Bee game screen. Tap or press Space to fly.',
+    skip: 'Skip', next: 'Next', letsHelp: "Let's help!", done: 'Done', seeScore: 'See score',
+    score: 'Score', best: 'Best', newBest: 'New record!', again: 'Play again',
+    tabSkin: 'Costume', tabWorld: 'Worlds', tabRank: 'Ranking', tabLevel: 'Levels', tabSet: 'Settings',
+    skinTitle: "Lulu's costume", yourName: 'Your name', namePh: 'Type your name', skinGroup: 'Choose a bee costume',
+    worldTitle: 'Choose a world', worldOpen: 'New worlds are open. Pick where you want to play!', worldLocked: 'Reach level 5 to unlock 3 new worlds!', locked: 'Locked: reach level 5 first',
+    stGames: 'Games played', stBest: 'High score', stEnds: 'Times finished', top5: 'Top 5 scores',
+    boardEmpty: 'No games yet. Play once and your name shows up here!', recent: 'Recent games', histEmpty: 'Every game you play is saved here.',
+    clear: 'Delete all ranking data', clearSure: 'Sure? Press once more to delete',
+    how1: 'Tap, click or press Space to make Lulu fly up.', how2: 'Pass a gap for +1 point. Every 10 points is a new level.',
+    watchStart: 'Watch the opening story', watchEnd: 'Watch the ending story',
+    setTitle: 'Settings', night: 'Night mode', day: 'Day mode', musicOn: 'Music on', musicOff: 'Music off', sfxOn: 'Sound effects on', sfxOff: 'Sound effects off',
+    diff: 'Difficulty', mudah: 'Easy', normal: 'Normal', sulit: 'Hard', lang: 'Language',
+    note_mudah: 'Easy: wider gaps and slower, great for little kids.',
+    note_normal: 'Normal: just the right challenge for everyone.',
+    note_sulit: 'Hard: narrower gaps, faster, and birds throw more often. For champions!',
+    saveNote: 'Every game is saved on this device. Use different names when you take turns.',
+    tapFly: 'Tap the screen or press Space to fly.', hi: n => `Hi ${n}! `, friend: 'friend', noname: 'No name',
+    overT: ['Oops, Lulu crashed!', 'Very good!', 'Great!', 'Amazing!'], theEnd: 'The End! Hooray!', palace: 'Honey Palace', rank: n => ` · Rank #${n}`,
+    justNow: ' (just now)', finished: 'Finished', finishedX: 'Finished!', pts: n => `${n} points`, honey: n => `${n} honey`,
+    noTime: 'Time not recorded', today: 'Today, ', locale: 'en-GB',
+    lvPts: (a, b) => `Points ${a}–${b}.`, endTitle: 'Ending: Honey Palace', endInfo: n => `Reach ${n} points and take Lulu home!`,
+    tNewWorld: 'New worlds unlocked! Open the Worlds tab', tShield: 'Bubble shield on!', tMagnet: 'Honey magnet for 7 seconds!', tSlow: 'Time slows down!', tGold: 'Golden honey +5!', tPop: 'Oh no, so dizzy! The shield popped...',
+    windDown: 'Wind blowing down!', windUp: 'Wind blowing up!', palaceNear: 'The Honey Palace is near!', hShield: 'Shield', hMagnet: 'Magnet', hSlow: 'Slow',
+    st: ['This is Lulu, a little bee from the grand Honey Palace!', 'Suddenly a storm comes! WHOOOSH! Lulu is blown far, far away!', 'BONK! Lulu lands in a strange garden. The Honey Palace is so far away...',
+      n => `Hi ${n}! The way home is full of obstacles. Let's help Lulu get home!`,
+      'HOORAY! The Honey Palace gate opens. Lulu is home!', 'The Queen Bee and friends give Lulu a great big hug!', 'Then there is a huge honey party. All the bees dance!',
+      n => `Thank you, ${n}! You are Lulu's hero!`],
+    bWee: 'Wheee, fun!', bHelp: 'Heeelp!', bWhere: 'Where is my home?', bAsk: 'Help me get home?', bHome: "I'm home!", bWelcome: 'Welcome home, Lulu!', bThanks: 'Thank you so much!',
+    tapStart: 'Tap to start!', hero: 'You are a hero!', pWhoosh: 'WHOOOSH!', pBonk: 'BONK!', pHooray: 'HOORAY!', pHug: 'BIG HUG!', pParty: 'HONEY PARTY!'
+  }
+};
+let lang = 'id';
+const tr = (k, ...a) => { const v = T[lang][k] ?? T.id[k]; return typeof v === 'function' ? v(...a) : v; };
+const dn = n => n === 'Tanpa nama' ? tr('noname') : n;
+
 /* ================= Kostum (skin) ================= */
 const SKINS = [
-  { id: 'klasik',   name: 'Lulu Klasik',    body: '#ffd21f', stripe: '#3b2412' },
-  { id: 'ratu',     name: 'Ratu Lulu',      body: '#ffd21f', stripe: '#6b2d8f' },
-  { id: 'raja',     name: 'Raja Lulu',      body: '#ffc21a', stripe: '#3b2412' },
-  { id: 'disko',    name: 'Lulu Disko',     body: '#ff5fa2', stripe: '#ffffff' },
-  { id: 'kantoran', name: 'Lulu Corporate', body: '#ffd21f', stripe: '#2c3e66' },
-  { id: 'insinyur', name: 'Lulu Engineer', body: '#ffd21f', stripe: '#ff7a1a' }
+  { id: 'klasik',   name: 'Lulu Klasik', en: 'Classic Lulu',    body: '#ffd21f', stripe: '#3b2412' },
+  { id: 'ratu',     name: 'Ratu Lulu', en: 'Queen Lulu',      body: '#ffd21f', stripe: '#6b2d8f' },
+  { id: 'raja',     name: 'Raja Lulu', en: 'King Lulu',      body: '#ffc21a', stripe: '#3b2412' },
+  { id: 'disko',    name: 'Lulu Disko', en: 'Disco Lulu',     body: '#ff5fa2', stripe: '#ffffff' },
+  { id: 'kantoran', name: 'Lulu Corporate', en: 'Corporate Lulu', body: '#ffd21f', stripe: '#2c3e66' },
+  { id: 'insinyur', name: 'Lulu Engineer', en: 'Engineer Lulu', body: '#ffd21f', stripe: '#ff7a1a' }
 ];
 const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
 
@@ -556,7 +646,7 @@ function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
 
 /* ================= Status permainan ================= */
 const FLOWER_COLORS = ['#ff5fa2', '#ff8a3d', '#a66bff', '#ff4d6d', '#2fa8ff'];
-let state, bee, pipes, parts, score, honey, best, easy, time = 0, shake, nextColor, overAt, mode, skin, playerName;
+let state, bee, pipes, parts, score, honey, best, diff = 'normal', time = 0, shake, nextColor, overAt, mode, skin, playerName;
 /* 5 level, setiap level 10 poin. Poin 50 = ending di Istana Madu. */
 const LEVELS = [
   { name: 'Kebun Bunga',      info: 'Lewati sarang madu dan bunga.',          color: '#7be07f', feat: 'Tetes madu: +1 poin' },
@@ -571,12 +661,26 @@ const WORLD_LEVELS = {
   pahlawan: [['Pinggir Kota', 'Lewati besi baja dan gedung tinggi.'], ['Taman Kota', null], ['Baja Bergoyang', 'Besi baja naik turun.'], ['Gang Laba-laba', null], ['Hujan Meteor', 'Angin bertiup. Drone jahat dan laba-laba datang bergantian!']],
   elektro: [['Gardu Induk', 'Lewati pipa raksasa dan trafo listrik.'], ['Kilang Minyak', null], ['Pipa Bergoyang', 'Pipa raksasa naik turun.'], ['Gudang Laba-laba', null], ['Badai Listrik', null]]
 };
+const LEVELS_EN = [
+  { name: 'Flower Garden', info: 'Fly past honeycombs and flowers.', feat: 'Honey drop: +1 point' },
+  { name: 'Venus Garden', info: 'Venus flytraps snap upward!', feat: 'Bubble shield: safe from 1 crash' },
+  { name: 'Wobbly Hives', info: 'Honeycombs move up and down.', feat: 'Honey magnet: honey drops fly to you' },
+  { name: 'Spider Nest', info: 'Spiders move up and down in the gap. Fly under them!', feat: 'Hourglass: everything slows down for a bit' },
+  { name: 'Windstorm', info: 'The wind blows. Birds and spiders take turns!', feat: 'Golden honey: +5 points at once' }
+];
+const WORLD_LEVELS_EN = {
+  sihir: [['Castle Courtyard', 'Fly past stone towers and crystal balls.'], ['Magic Garden', null], ['Wobbly Towers', 'Stone towers move up and down.'], ['Spider Corridor', null], ['Magic Storm', 'The wind blows. Owls and spiders take turns!']],
+  pahlawan: [['City Edge', 'Fly past steel beams and tall buildings.'], ['City Park', null], ['Wobbly Steel', 'Steel beams move up and down.'], ['Spider Alley', null], ['Meteor Shower', 'The wind blows. Evil drones and spiders take turns!']],
+  elektro: [['Substation', 'Fly past giant pipes and transformers.'], ['Oil Refinery', null], ['Wobbly Pipes', 'Giant pipes move up and down.'], ['Spider Warehouse', null], ['Electric Storm', null]]
+};
 const lvAt = n => {
-  const base = LEVELS[n - 1], o = WORLD_LEVELS[world] && WORLD_LEVELS[world][n - 1];
+  const en = lang === 'en', base = en ? { ...LEVELS[n - 1], ...LEVELS_EN[n - 1] } : LEVELS[n - 1];
+  const src = en ? WORLD_LEVELS_EN : WORLD_LEVELS, o = src[world] && src[world][n - 1];
   return o ? { ...base, name: o[0], info: o[1] || base.info } : base;
 };
 const PER_LEVEL = 10, FINISH = PER_LEVEL * LEVELS.length;
 const levelOf = sc => Math.min(LEVELS.length, Math.floor(sc / PER_LEVEL) + 1);
+let scorePop = 0, bannerAge = 0;
 let level = 1, bannerT = 0, palace = null, endT = 0, ended = false;
 /* Power-up: terbuka mulai level tertentu */
 const ITEMS = [
@@ -591,17 +695,24 @@ const wind = { t: 0, dir: 1, phase: 'tenang' };
 let stars = [], flies = [];
 /* Dunia yang bisa dipilih (terbuka setelah mencapai level 5) */
 const WORLDS = [
-  { id: 'kebun',    name: 'Kebun Bunga',   desc: 'Taman bunga yang ceria',             sw: ['#7fd0ff', '#4cc552'] },
-  { id: 'sihir',    name: 'Wizarding World', desc: 'Kastel sihir, lilin melayang, burung hantu', sw: ['#1d1150', '#8a5cff'] },
-  { id: 'pahlawan', name: 'Marvel Universe', desc: 'Kota pahlawan super saat hari kiamat', sw: ['#3a0f2e', '#ff5a36'] },
-  { id: 'elektro',  name: 'Power Plant',   desc: 'Pembangkit listrik dan kilang minyak', sw: ['#0b4fa8', '#7cf2ff'] }
+  { id: 'kebun',    name: 'Kebun Bunga',   desc: 'Taman bunga yang ceria', en: ['Flower Garden', 'A cheerful flower garden'],             sw: ['#7fd0ff', '#4cc552'] },
+  { id: 'sihir',    name: 'Wizarding World', desc: 'Kastel sihir, lilin melayang, burung hantu', en: ['Wizarding World', 'Magic castle, floating candles, owls'], sw: ['#1d1150', '#8a5cff'] },
+  { id: 'pahlawan', name: 'Marvel Universe', desc: 'Kota pahlawan super saat hari kiamat', en: ['Marvel Universe', 'Superhero city on doomsday'], sw: ['#3a0f2e', '#ff5a36'] },
+  { id: 'elektro',  name: 'Power Plant',   desc: 'Pembangkit listrik, kilang, dan pantai', en: ['Power Plant', 'Power plant, refinery and the beach'], sw: ['#0b4fa8', '#7cf2ff'] }
 ];
 let world = 'kebun', unlocked = false;
 const worldById = id => WORLDS.find(w => w.id === id) || WORLDS[0];
+const wName = w => lang === 'en' ? w.en[0] : w.name, wDesc = w => lang === 'en' ? w.en[1] : w.desc;
 const scroll = spd => time * (state === 'play' ? spd : spd * 0.25);
 
+/* tingkat kesulitan: mudah, normal, sulit */
+const DIFFS = {
+  mudah:  { gap: 215, speed: 120, grav: 1250, flap: -390, birdV: -200, birdCd: 3.2, wind: 450 },
+  normal: { gap: 175, speed: 150, grav: 1500, flap: -430, birdV: -250, birdCd: 2.2, wind: 700 },
+  sulit:  { gap: 158, speed: 170, grav: 1650, flap: -455, birdV: -285, birdCd: 1.75, wind: 800 }
+};
 function settings() {
-  return easy ? { gap: 215, speed: 120, grav: 1250, flap: -390 } : { gap: 175, speed: 150, grav: 1500, flap: -430 };
+  return DIFFS[diff] || DIFFS.normal;
 }
 function makePipe(x, gapY) {
   const s = settings();
@@ -642,14 +753,21 @@ function reset() {
   setInfo();
   renderLevels();
 }
+let lastOver = null;
+function overText() {
+  if (!lastOver) return;
+  $('overTitle').textContent = lastOver.isEnd ? tr('theEnd') : tr('overT')[lastOver.n];
+  $('oLevel').textContent = lastOver.isEnd ? tr('palace') : `Level ${level}`;
+}
 function addScore(n) {
+  scorePop = 1;
   score += n;
   const lv = levelOf(score);
   if (lv > level) {
-    level = lv; bannerT = 2.2; sfx('level'); setInfo();
+    level = lv; bannerT = 2.2; bannerAge = 0; sfx('level'); setInfo();
     if (level >= 5 && !unlocked) {
       unlocked = true; store.set('unlocked', true); renderWorlds();
-      $('t-dunia').classList.add('new'); toast = { text: 'Dunia baru terbuka! Lihat tab Dunia', t: 4.6 };
+      $('t-dunia').classList.add('new'); toast = { text: tr('tNewWorld'), t: 4.6 };
     }
     for (let i = 0; i < 30; i++) parts.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 80, vy: 60 + Math.random() * 120, g: 160, life: 2, max: 2, kind: 'confetti', hue: Math.random() * 360, rot: Math.random() * 6 });
     renderLevels();
@@ -664,8 +782,8 @@ function flap() {
   if (state === 'story') { nextScene(); return; }
   if (state === 'over') { if (performance.now() - overAt > 700) reset(); return; }
   if (state === 'falling' || state === 'ending') return;
-  if (state === 'ready') { state = 'play'; bannerT = 1.6; setInfo(); }
-  bee.vy = settings().flap; bee.wing = 1;
+  if (state === 'ready') { state = 'play'; bannerT = 1.6; bannerAge = 0; setInfo(); }
+  bee.vy = settings().flap; bee.wing = 1; bee.sq = 1;
   sfx('flap');
   for (let i = 0; i < 4; i++) parts.push({ x: bee.x - 14, y: bee.y + 8, vx: -60 - Math.random() * 60, vy: 40 + Math.random() * 60, life: 0.4, max: 0.4, kind: 'puff' });
 }
@@ -685,11 +803,11 @@ function updateBird(dt) {
       bird.warn = bird.cd < 0.7;
       if (bird.cd <= 0) {
         // lempar cacing: diarahkan ke posisi Lulu saat ini (melengkung karena gravitasi)
-        const x0 = bird.x - 24, y0 = bird.y + 2, g = 520, vx = easy ? -200 : -250;
+        const x0 = bird.x - 24, y0 = bird.y + 2, g = 520, vx = settings().birdV;
         const tt = Math.max(0.6, (x0 - bee.x) / -vx);
         const vy = Math.max(-420, Math.min(320, (bee.y - y0 - 0.5 * g * tt * tt) / tt));
         worms.push({ x: x0, y: y0, vx, vy, g, rot: 0 });
-        bird.cd = easy ? 3.2 : 2.2; bird.warn = false; sfx('throw');
+        bird.cd = settings().birdCd; bird.warn = false; sfx('throw');
       }
     }
   }
@@ -700,10 +818,10 @@ function updateBird(dt) {
 function takeItem(id, x, y) {
   sfx('power');
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; parts.push({ x, y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, life: 0.5, max: 0.5, kind: 'spark' }); }
-  if (id === 'perisai') { shield = true; toast = { text: 'Perisai gelembung aktif!', t: 1.5 }; }
-  if (id === 'magnet') { magnetT = 7; toast = { text: 'Magnet madu 7 detik!', t: 1.5 }; }
-  if (id === 'jam') { slowT = 5; toast = { text: 'Waktu melambat!', t: 1.5 }; }
-  if (id === 'emas') { addScore(5); toast = { text: 'Madu emas +5!', t: 1.5 }; }
+  if (id === 'perisai') { shield = true; toast = { text: tr('tShield'), t: 1.5 }; }
+  if (id === 'magnet') { magnetT = 7; toast = { text: tr('tMagnet'), t: 1.5 }; }
+  if (id === 'jam') { slowT = 5; toast = { text: tr('tSlow'), t: 1.5 }; }
+  if (id === 'emas') { addScore(5); toast = { text: tr('tGold'), t: 1.5 }; }
 }
 function gameOver() {
   if (state !== 'play' || invuln > 0) return;
@@ -711,7 +829,7 @@ function gameOver() {
     // perisai pecah, Lulu selamat dan memantul
     shield = false; invuln = 1.2; dizzyT = 1.8; bee.vy = -320; shake = 0.15; sfx('pop');
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; parts.push({ x: bee.x + Math.cos(a) * 26, y: bee.y + Math.sin(a) * 26, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, life: 0.45, max: 0.45, kind: 'bubble' }); }
-    toast = { text: 'Aduh, pusing! Perisainya pecah...', t: 1.6 };
+    toast = { text: tr('tPop'), t: 1.6 };
     return;
   }
   state = 'falling'; bee.dead = true; shake = 0.35;
@@ -731,8 +849,7 @@ function showOver(isEnd) {
   $('newBest').hidden = !isBest || score === 0;
   $('oBestWrap').hidden = !$('newBest').hidden;
   const n = isEnd ? 3 : level >= 4 ? 2 : level >= 2 ? 1 : 0;
-  $('overTitle').textContent = isEnd ? 'Tamat! Hore!' : ['Aduh, Lulu menabrak!', 'Bagus sekali!', 'Hebat!', 'Luar biasa!'][n];
-  $('oLevel').textContent = isEnd ? 'Istana Madu' : `Level ${level}`;
+  lastOver = { isEnd, n }; overText();
   $('stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${i < n ? '#ffc400' : '#f1e6c8'}" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/></svg>`).join('');
   $('over').hidden = false; $('info').hidden = true;
   renderBoard();
@@ -758,6 +875,12 @@ function update(dt) {
   time += dt;
   if (state === 'story') { updateStory(dt); return; }
   const s = settings();
+  // gerak halus: kemiringan Lulu mengejar arah terbang, badan memanjang sebentar saat mengepak
+  const tgt = state === 'ready' ? 0 : Math.max(-0.45, Math.min(1.2, bee.vy / 550));
+  bee.rot = (bee.rot || 0) + (tgt - (bee.rot || 0)) * Math.min(1, dt * 11);
+  if (bee.sq > 0) bee.sq = Math.max(0, bee.sq - dt * 3.5);
+  if (scorePop > 0) scorePop = Math.max(0, scorePop - dt * 4);
+  bannerAge += dt;
   if (shake > 0) shake -= dt;
   if (bannerT > 0) bannerT -= dt;
   if (state === 'play') { if (invuln > 0) invuln -= dt; if (magnetT > 0) magnetT -= dt; if (slowT > 0) slowT -= dt; }
@@ -834,7 +957,7 @@ function update(dt) {
       const k = wind.t % 4.2;
       if (k < 1.8) wind.phase = 'tenang';
       else if (k < 2.7) { if (wind.phase !== 'awas') wind.dir = Math.random() < 0.5 ? -1 : 1; wind.phase = 'awas'; }
-      else if (k < 3.9) { wind.phase = 'tiup'; bee.vy += wind.dir * (easy ? 450 : 700) * dt; }
+      else if (k < 3.9) { wind.phase = 'tiup'; bee.vy += wind.dir * settings().wind * dt; }
       else wind.phase = 'tenang';
     } else wind.phase = 'tenang';
     updateBird(dt);
@@ -1230,7 +1353,7 @@ function drawWind() {
   const d = wind.dir;
   if (wind.phase === 'awas') {
     ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 14);
-    outlined(d > 0 ? 'Angin ke bawah!' : 'Angin ke atas!', W / 2, H * 0.42, 26);
+    outlined(d > 0 ? tr('windDown') : tr('windUp'), W / 2, H * 0.42, 26);
     for (let i = -1; i <= 1; i++) {
       const ax = W / 2 + i * 60, ay = H * 0.5;
       poly(ctx, [[ax - 12, ay - d * 10], [ax + 12, ay - d * 10], [ax, ay + d * 14]], '#fff', L, 2.5);
@@ -1341,7 +1464,10 @@ function outlined(text, x, y, size, fill) {
   ctx.fillStyle = fill || '#fff'; ctx.fillText(text, x, y);
 }
 function drawHud() {
-  if (state !== 'ready') outlined(String(score), W / 2, 78, 56);
+  if (state !== 'ready') {
+    const k = 1 + Math.sin(Math.min(1, scorePop) * Math.PI) * 0.22;
+    ctx.save(); ctx.translate(W / 2, 60); ctx.scale(k, k); outlined(String(score), 0, 18, 56); ctx.restore();
+  }
   if (state !== 'ready' && state !== 'over') {
     // label level + progres ke level berikutnya
     const inLv = Math.min(PER_LEVEL, score - (level - 1) * PER_LEVEL);
@@ -1355,26 +1481,32 @@ function drawHud() {
     rr(22, 40, 92, 9, 4.5); ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.stroke();
     // power-up yang sedang aktif
     const fx = [];
-    if (shield) fx.push(['Perisai', '#8cdcff']);
-    if (magnetT > 0) fx.push([`Magnet ${Math.ceil(magnetT)}`, '#ff8a9a']);
-    if (slowT > 0) fx.push([`Pelan ${Math.ceil(slowT)}`, '#ffe08a']);
+    if (shield) fx.push([tr('hShield'), '#8cdcff']);
+    if (magnetT > 0) fx.push([`${tr('hMagnet')} ${Math.ceil(magnetT)}`, '#ff8a9a']);
+    if (slowT > 0) fx.push([`${tr('hSlow')} ${Math.ceil(slowT)}`, '#ffe08a']);
     fx.forEach(([t, c], i) => {
       rr(12, 64 + i * 30, 112, 25, 12); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
       ctx.font = '600 14px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = L; ctx.fillText(t, 68, 81 + i * 30);
     });
   }
   if (toast && state === 'play' && bannerT <= 0) {
+    if (!toast.t0) toast.t0 = toast.t;
+    const k = backOut((toast.t0 - toast.t) / 0.35);
     ctx.globalAlpha = Math.min(1, toast.t * 2);
-    outlined(toast.text, W / 2, H * 0.22, Math.min(24, W / 17));
+    ctx.save(); ctx.translate(W / 2, H * 0.22 - (1 - Math.min(1, k)) * 18); ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+    outlined(toast.text, 0, 0, Math.min(24, W / 17)); ctx.restore();
     ctx.globalAlpha = 1;
   }
   if (bannerT > 0 && state === 'play') {
+    const k = backOut(bannerAge / 0.4), k2 = backOut((bannerAge - 0.12) / 0.4);
     ctx.globalAlpha = Math.max(0, Math.min(1, bannerT * 2));
-    outlined(`Level ${level}`, W / 2, H * 0.36, 44);
-    outlined(lvAt(level).name, W / 2, H * 0.36 + 34, 24);
+    ctx.save(); ctx.translate(W / 2, H * 0.36 - 14); ctx.scale(k, k); ctx.rotate((1 - Math.min(1, k)) * -0.2);
+    outlined(`Level ${level}`, 0, 14, 44); ctx.restore();
+    ctx.save(); ctx.translate(W / 2, H * 0.36 + 26); ctx.scale(Math.max(0, k2), Math.max(0, k2));
+    outlined(lvAt(level).name, 0, 8, 24); ctx.restore();
     ctx.globalAlpha = 1;
   }
-  if (palace && state === 'play' && palace.x > W - 60) outlined('Istana Madu sudah dekat!', W / 2, H * 0.3, 24);
+  if (palace && state === 'play' && palace.x > W - 60) outlined(tr('palaceNear'), W / 2, H * 0.3, 24);
 }
 function draw() {
   if (state === 'story') { drawStory(); return; }
@@ -1385,9 +1517,10 @@ function draw() {
   if (palace) drawPalace(palace.x, state === 'ending' || ended ? Math.min(1, endT * 2.5) : 0);
   drawGround();
   drawParts();
-  const tilt = state === 'ready' ? 0 : Math.max(-0.45, Math.min(1.2, bee.vy / 550));
+  const tilt = state === 'ready' ? 0 : bee.rot || 0;
   if (state !== 'over' || !ended) {
-    ctx.save(); ctx.translate(bee.x, bee.y); ctx.scale(bee.scale, bee.scale);
+    const sqk = Math.sin((bee.sq || 0) * Math.PI) * 0.13;
+    ctx.save(); ctx.translate(bee.x, bee.y); ctx.scale(bee.scale * (1 - sqk), bee.scale * (1 + sqk));
     if (invuln > 0 && Math.floor(invuln * 12) % 2 === 0) ctx.globalAlpha = 0.45;
     const face = state === 'ending' ? 'happy' : dizzyT > 0 && !bee.dead ? 'dizzy' : null;
     drawBee(ctx, 0, 0, state === 'ending' ? Math.sin(time * 10) * 0.15 : bee.dead ? 2.6 : tilt + (face ? Math.sin(time * 12) * 0.2 : 0), skin, time, { dead: bee.dead, face, flap: bee.dead ? 0 : state === 'ready' ? 18 : 28 + bee.wing * 30 });
@@ -1421,8 +1554,8 @@ function bricks(x, y, w, h, color) {
   }
   ctx.stroke(); ctx.restore();
 }
-function castleSil(x, base) {
-  const wall = '#5a479e', roof = '#8a5cff', win = '#ffd86b';
+function castleSil(x, base, night) {
+  const wall = night ? '#5a479e' : '#b4a2ec', roof = night ? '#8a5cff' : '#ff7cc8', win = night ? '#ffd86b' : '#c8ecff';
   const towers = [[-84, 30, 150], [54, 30, 170], [-18, 36, 214], [-54, 24, 118], [28, 24, 128]];
   for (const [tx, tw, th] of towers) {
     rr(x + tx, base - th, tw, th, 3); ctx.fillStyle = wall; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
@@ -1436,7 +1569,12 @@ function castleSil(x, base) {
   }
   for (let k = 0; k < 4; k++) archWin(x - 54 + k * 36, base - 58, 6, 12, win);
   ctx.beginPath(); ctx.moveTo(x - 16, base); ctx.lineTo(x - 16, base - 26); ctx.arc(x, base - 26, 16, Math.PI, 0); ctx.lineTo(x + 16, base);
-  ctx.fillStyle = '#3a2a6e'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = night ? '#3a2a6e' : '#7a5fc8'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+}
+/* kilau sihir (siang): bintang kecil 4 sudut bergaris tepi */
+function sparkle(x, y, r, fill) {
+  const pts = []; for (let i = 0; i < 8; i++) { const rr2 = i % 2 ? r * 0.36 : r, an = i * Math.PI / 4; pts.push([x + Math.cos(an) * rr2, y + Math.sin(an) * rr2]); }
+  poly(ctx, pts, fill, L, 1.6);
 }
 function candle(x, y, k) {
   const fl = Math.sin(time * 14 + k) * 1.5;
@@ -1446,18 +1584,28 @@ function candle(x, y, k) {
   E(ctx, x, y - 4, 1.8, 3, 0, '#fff');
 }
 function skySihir() {
-  const g = ctx.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, '#120a35'); g.addColorStop(1, '#5a3a9a');
+  const night = mode === 'malam';
+  const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+  g.addColorStop(0, night ? '#120a35' : '#7cc6ff'); g.addColorStop(1, night ? '#5a3a9a' : '#f0d8ff');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (const st of stars) { ctx.globalAlpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(time * 2 + st.p)); E(ctx, st.x * W, st.y * H, st.r, st.r, 0, '#fff7c2'); }
-  ctx.globalAlpha = 1;
-  cuteMoon(W - 78, 88, 38, '#fff0aa', '#e6c65c');
-  hills(GROUND - 70, 34, 0.011, scroll(14), '#3b2a6e', '#2c1f55');
+  if (night) {
+    for (const st of stars) { ctx.globalAlpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(time * 2 + st.p)); E(ctx, st.x * W, st.y * H, st.r, st.r, 0, '#fff7c2'); }
+    ctx.globalAlpha = 1;
+    cuteMoon(W - 78, 88, 38, '#fff0aa', '#e6c65c');
+  } else {
+    cuteSun(W - 70, 80);
+    const drift = time * (state === 'play' ? 12 : 5);
+    for (let i = 0; i < 3; i++) { const sp = W + 160, x = ((i * 200 + 30 - drift) % sp + sp) % sp - 80; cloud(x, 70 + i * 52, 0.75 + (i % 2) * 0.2, false); }
+  }
+  hills(GROUND - 70, 34, 0.011, scroll(14), night ? '#3b2a6e' : '#c7b5ff', night ? '#2c1f55' : '#ab97f0');
   const span = W + 420, cx = ((260 - scroll(14)) % span + span) % span - 180;
-  castleSil(cx, GROUND - 74);
-  hills(GROUND - 26, 20, 0.02, scroll(40), '#2f5a4a', '#244a3c');
+  castleSil(cx, GROUND - 74, night);
+  hills(GROUND - 26, 20, 0.02, scroll(40), night ? '#2f5a4a' : '#6fd36a', night ? '#244a3c' : '#55bf5c');
   for (let i = 0; i < 10; i++) {
     const f = flies[i % flies.length], x = ((f.x * W * 1.3 - scroll(16) + i * 37) % (W + 40) + W + 40) % (W + 40) - 20;
-    candle(x, 50 + ((f.y - 0.45) / 0.4) * 250 + Math.sin(time * 1.4 + i) * 9, i);
+    const y = 50 + ((f.y - 0.45) / 0.4) * 250 + Math.sin(time * 1.4 + i) * 9;
+    if (night) candle(x, y, i);
+    else { const tw = 0.55 + 0.45 * Math.sin(time * 3 + i * 1.7); sparkle(x, y, 7 * tw + 3, i % 3 === 0 ? '#ff9ad5' : i % 3 === 1 ? '#fff38a' : '#a8f0ff'); }
   }
 }
 function topSihir(p) {
@@ -1540,19 +1688,28 @@ function meteor(mx, my, k) {
   ctx.beginPath(); ctx.arc(mx - 2.5, my + 6, 3, Math.PI + 0.4, -0.4); ctx.lineWidth = 2; ctx.stroke();
 }
 function skyPahlawan() {
-  const g = ctx.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, '#3a1450'); g.addColorStop(0.6, '#a8325a'); g.addColorStop(1, '#ff8a4a');
+  const night = mode === 'malam';
+  const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+  if (night) { g.addColorStop(0, '#0b0a2a'); g.addColorStop(0.6, '#3a1d5e'); g.addColorStop(1, '#8a2f6a'); }
+  else { g.addColorStop(0, '#47b3ff'); g.addColorStop(0.65, '#a9dcff'); g.addColorStop(1, '#ffe2b8'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (const st of stars.slice(0, 20)) { ctx.globalAlpha = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(time * 2 + st.p)); E(ctx, st.x * W, st.y * H * 0.6, st.r, st.r, 0, '#ffe7c2'); }
-  ctx.globalAlpha = 1;
-  cuteMoon(W - 80, 92, 40, '#ffb27a', '#e2723a', 'cemas');
+  if (night) {
+    for (const st of stars) { ctx.globalAlpha = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(time * 2 + st.p)); E(ctx, st.x * W, st.y * H * 0.7, st.r, st.r, 0, '#ffe7c2'); }
+    ctx.globalAlpha = 1;
+    cuteMoon(W - 80, 92, 40, '#fff0aa', '#e6c65c', 'cemas');
+  } else cuteSun(W - 70, 80);
   const drift = time * (state === 'play' ? 12 : 5);
-  for (let i = 0; i < 3; i++) { const sp = W + 160, x = ((i * 200 + 40 - drift) % sp + sp) % sp - 80; blob([[x, 150 + i * 46, 18], [x + 24, 140 + i * 46, 24], [x + 52, 150 + i * 46, 18]], 'rgba(255,190,200,.55)', 0.01); }
+  for (let i = 0; i < 3; i++) {
+    const sp = W + 160, x = ((i * 200 + 40 - drift) % sp + sp) % sp - 80;
+    if (night) blob([[x, 150 + i * 46, 18], [x + 24, 140 + i * 46, 24], [x + 52, 150 + i * 46, 18]], 'rgba(150,110,190,.6)', 0.01);
+    else cloud(x, 150 + i * 46, 0.8, false);
+  }
   for (let i = 0; i < 3; i++) {
     const ph = (time * 0.3 + i * 0.33) % 1;
     meteor(W + 60 - ph * (W + 220) + i * 30, -20 + ph * 300 + (i % 2) * 50, ph);
   }
-  skyline(scroll(10), GROUND - 34, '#7a3a6e', 0.75, 3, '#ffcf6b');
-  skyline(scroll(30), GROUND, '#3d1d4f', 1, 0, '#ffe08a');
+  skyline(scroll(10), GROUND - 34, night ? '#4a2f7e' : '#9fb6e6', 0.75, 3, night ? '#ffcf6b' : '#e9f6ff');
+  skyline(scroll(30), GROUND, night ? '#24173f' : '#5f78c0', 1, 0, night ? '#ffe08a' : '#cfeaff');
 }
 function topPahlawan(p) {
   const x = p.x - 34, w = 68, bottom = p.y - p.gap / 2;
@@ -1801,13 +1958,14 @@ function bottomElektro(p) {
 }
 function groundWorld() {
   if (world === 'pahlawan') {
-    ctx.fillStyle = '#5b5b66'; ctx.fillRect(0, GROUND, W, 14);
-    ctx.fillStyle = '#2f2f39'; ctx.fillRect(0, GROUND + 14, W, H - GROUND - 14);
+    const night = mode === 'malam';
+    ctx.fillStyle = night ? '#5b5b66' : '#b9bcc8'; ctx.fillRect(0, GROUND, W, 14);
+    ctx.fillStyle = night ? '#2f2f39' : '#5d6070'; ctx.fillRect(0, GROUND + 14, W, H - GROUND - 14);
     const off = state === 'play' ? (time * 150) % 60 : 0;
     ctx.fillStyle = '#ffd21f'; for (let x = -off; x < W + 60; x += 60) ctx.fillRect(x, GROUND + 38, 30, 6);
   } else {
     const night = mode === 'malam', pal = world === 'sihir'
-      ? { top: '#2f6b4a', dirt: '#4a3a5e', dot: '#3c2f4d', blade: '#265a3d' }
+      ? (night ? { top: '#2f6b4a', dirt: '#4a3a5e', dot: '#3c2f4d', blade: '#265a3d' } : { top: '#4cc552', dirt: '#a487c9', dot: '#8f72b6', blade: '#3aa845' })
       : { top: night ? '#5d6878' : '#a7b1bf', dirt: night ? '#3f4756' : '#7d8794', dot: night ? '#353c49' : '#6d7682', blade: null };
     ctx.fillStyle = pal.top; ctx.fillRect(0, GROUND, W, 18);
     ctx.fillStyle = pal.dirt; ctx.fillRect(0, GROUND + 18, W, H - GROUND - 18);
@@ -1824,16 +1982,16 @@ function groundWorld() {
 let story = null;
 const STORIES = {
   intro: [
-    { dur: 2.6, ev: [[0.15, 'power']], text: () => 'Ini Lulu, lebah kecil dari Istana Madu yang megah!', draw: sceneHome },
-    { dur: 2.6, ev: [[0, 'whoosh'], [0.35, 'thunder'], [1.5, 'thunder']], text: () => 'Tiba-tiba badai datang! WUUUSH! Lulu terlempar jauh sekali!', draw: sceneWind },
-    { dur: 2.8, ev: [[0.55, 'boing'], [1.7, 'throw']], text: () => 'BRUK! Lulu jatuh di kebun asing. Istana Madu jauh sekali...', draw: sceneLost },
-    { ev: [[0, 'power']], text: () => `Hai ${playerName || 'teman'}! Jalannya penuh rintangan. Bantu Lulu pulang, yuk!`, draw: sceneAsk }
+    { dur: 2.6, ev: [[0.15, 'power']], text: () => tr('st')[0], draw: sceneHome },
+    { dur: 2.6, ev: [[0, 'whoosh'], [0.35, 'thunder'], [1.5, 'thunder']], text: () => tr('st')[1], draw: sceneWind },
+    { dur: 2.8, ev: [[0.55, 'boing'], [1.7, 'throw']], text: () => tr('st')[2], draw: sceneLost },
+    { ev: [[0, 'power']], text: () => tr('st')[3](playerName || tr('friend')), draw: sceneAsk }
   ],
   outro: [
-    { dur: 2.6, ev: [[0.2, 'win'], [0.7, 'boom'], [1.3, 'boom'], [1.9, 'boom']], text: () => 'HORE! Gerbang Istana Madu terbuka. Lulu sampai di rumah!', draw: sceneArrive },
-    { dur: 2.6, ev: [[0, 'whoosh'], [0.7, 'boing'], [0.75, 'pop']], text: () => 'Ratu Lebah dan teman-teman langsung memeluk Lulu erat-erat!', draw: sceneHug },
-    { dur: 2.8, ev: [[0.3, 'boom'], [0.9, 'boom'], [1.5, 'boom'], [2.1, 'boom']], text: () => 'Lalu ada pesta madu besar-besaran. Semua lebah menari!', draw: sceneParty },
-    { ev: [[0, 'win'], [0.5, 'boom'], [1.2, 'boom']], text: () => `Terima kasih, ${playerName || 'teman'}! Kamu pahlawan Lulu!`, draw: sceneThanks }
+    { dur: 2.6, ev: [[0.2, 'win'], [0.7, 'boom'], [1.3, 'boom'], [1.9, 'boom']], text: () => tr('st')[4], draw: sceneArrive },
+    { dur: 2.6, ev: [[0, 'whoosh'], [0.7, 'boing'], [0.75, 'pop']], text: () => tr('st')[5], draw: sceneHug },
+    { dur: 2.8, ev: [[0.3, 'boom'], [0.9, 'boom'], [1.5, 'boom'], [2.1, 'boom']], text: () => tr('st')[6], draw: sceneParty },
+    { ev: [[0, 'win'], [0.5, 'boom'], [1.2, 'boom']], text: () => tr('st')[7](playerName || tr('friend')), draw: sceneThanks }
   ]
 };
 function startStory(kind, replay) {
@@ -1846,7 +2004,7 @@ function showScene() {
   const list = STORIES[story.kind], last = story.i === list.length - 1;
   $('storyText').textContent = list[story.i].text();
   $('storyDots').innerHTML = list.map((_, k) => `<i class="${k <= story.i ? 'on' : ''}"></i>`).join('');
-  $('storyNext').textContent = !last ? 'Lanjut' : story.kind === 'intro' ? 'Ayo bantu!' : story.replay ? 'Selesai' : 'Lihat skor';
+  $('storyNext').textContent = tr(!last ? 'next' : story.kind === 'intro' ? 'letsHelp' : story.replay ? 'done' : 'seeScore');
   $('storySkip').hidden = last;
 }
 function updateStory(dt) {
@@ -1898,9 +2056,9 @@ function worldPic(id, lock) {
 function renderWorlds() {
   $('worlds').innerHTML = WORLDS.map(w => {
     const lock = w.id !== 'kebun' && !unlocked;
-    return `<button type="button" data-world="${w.id}" aria-pressed="${w.id === world}"${lock ? ' disabled' : ''}><span class="sw"><img alt="" src="${worldPic(w.id, lock)}"></span><strong>${w.name}</strong><small>${lock ? 'Terkunci: capai level 5 dulu' : w.desc}</small></button>`;
+    return `<button type="button" data-world="${w.id}" aria-pressed="${w.id === world}"${lock ? ' disabled' : ''}><span class="sw"><img alt="" src="${worldPic(w.id, lock)}"></span><strong>${wName(w)}</strong><small>${lock ? tr('locked') : wDesc(w)}</small></button>`;
   }).join('');
-  $('worldNote').textContent = unlocked ? 'Dunia baru sudah terbuka. Pilih tempat bermainmu!' : 'Capai level 5 untuk membuka 3 dunia baru!';
+  $('worldNote').textContent = tr(unlocked ? 'worldOpen' : 'worldLocked');
   $('worlds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     world = b.dataset.world; store.set('world', world); mStep = 0; renderWorlds(); renderLevels(); setInfo();
     if (state === 'ready' || state === 'over') reset();
@@ -2015,8 +2173,8 @@ function sceneHome(t) {
   trail(path, t, 7);
   const [x, y] = path(t);
   bigBee(x, y, 1.55, skin, Math.cos(t * 5) * 0.2, false, 32, 'happy');
-  popText('Lebah Lulu', W / 2, 118, 50, t, 0.15, -0.05, '#ffe066');
-  if (t > 1) bubble('Wiii, asyik!', x, y - 50);
+  popText(tr('title'), W / 2, 118, 50, t, 0.15, -0.05, '#ffe066');
+  if (t > 1) bubble(tr('bWee'), x, y - 50);
 }
 function sceneWind(t) {
   ctx.save();
@@ -2028,8 +2186,8 @@ function sceneWind(t) {
   windLines(t, -1);
   const x = W * 0.62 - ease(t / 2.1) * (W * 0.62 + 100), y = 270 - Math.sin(t * 3.4) * 90;
   bigBee(x, y, 1.55, skin, t * 10, false, 46, 'dizzy');
-  popText('WUUUSH!', W / 2, 210, 60, t, 0.45, -0.12, '#bfe9ff');
-  if (t > 0.15 && t < 1.4) bubble('Tolooong!', x, y - 50);
+  popText(tr('pWhoosh'), W / 2, 210, 60, t, 0.45, -0.12, '#bfe9ff');
+  if (t > 0.15 && t < 1.4) bubble(tr('bHelp'), x, y - 50);
   ctx.restore();
 }
 function sceneLost(t) {
@@ -2047,9 +2205,9 @@ function sceneLost(t) {
   if (t > 1.7) drawSpider({ x: W * 0.46, y: -6, gap: 0, sy: lerp(-30, 230, ease((t - 1.7) / 0.35)) + Math.sin(t * 3) * 6, ph: 0 });
   bigBee(100, y, 1.55, skin, rot, false, 6, face);
   if (t > 0.55 && t < 1.5) for (let i = 0; i < 3; i++) { const a = time * 6 + i * 2.1; drawStar(100 + Math.cos(a) * 30, y - 40 + Math.sin(a) * 8, 7); }
-  popText('BRUK!', 210, 300, 54, t, 0.55, 0.15, '#ffb3c7', 1.5);
+  popText(tr('pBonk'), 210, 300, 54, t, 0.55, 0.15, '#ffb3c7', 1.5);
   if (t > 1.95) outlined('!', 140, y - 56, 40, '#ff5fa2');
-  if (t > 1.5) bubble('Rumahku di mana?', 150, y - 52);
+  if (t > 1.5) bubble(tr('bWhere'), 150, y - 52);
   ctx.restore();
 }
 function sceneAsk(t) {
@@ -2059,8 +2217,8 @@ function sceneAsk(t) {
   const y = 300 + Math.sin(t * 3) * 8, s = 0.4 + 2.3 * backOut(t / 0.55);
   starBurst(W / 2, y, t, 0.35);
   bigBee(W / 2, y, s, skin, Math.sin(t * 4) * 0.08, false, 28, 'happy');
-  if (t > 0.6) bubble('Bantu aku pulang, ya?', W / 2, y - 74);
-  if (t > 1.1 && Math.floor(t * 2.5) % 2 === 0) outlined('Ketuk untuk mulai!', W / 2, 112, 30, '#ffe066');
+  if (t > 0.6) bubble(tr('bAsk'), W / 2, y - 74);
+  if (t > 1.1 && Math.floor(t * 2.5) % 2 === 0) outlined(tr('tapStart'), W / 2, 112, 30, '#ffe066');
 }
 /* --- Adegan cerita penutup --- */
 function sceneArrive(t) {
@@ -2070,8 +2228,8 @@ function sceneArrive(t) {
   trail(path, t, 7);
   const [x, y] = path(t);
   bigBee(x, y, 1.55, skin, Math.sin(t * 9) * 0.15, false, 32, 'happy');
-  popText('HORE!', W / 2, 220, 66, t, 0.3, -0.08, '#ffe066');
-  if (t > 1.5) bubble('Aku pulang!', x, y - 50);
+  popText(tr('pHooray'), W / 2, 220, 66, t, 0.3, -0.08, '#ffe066');
+  if (t > 1.5) bubble(tr('bHome'), x, y - 50);
 }
 function sceneHug(t) {
   drawSky(); drawPalace(W / 2, 1); drawGround();
@@ -2082,8 +2240,8 @@ function sceneHug(t) {
   bigBee(W * 0.38 + sq, y, 1.6, skin, 0, false, 26, 'happy');
   bigBee(lerp(W + 90, W * 0.62, k) - sq, y, 1.85, 'ratu', 0, true, 26, 'happy');
   heartBurst(W / 2, y - 20, t, 0.72);
-  popText('PELUK ERAT!', W / 2, 200, 50, t, 0.72, 0.06, '#ff8fc4');
-  if (t > 1.3) bubble('Selamat datang, Lulu!', W * 0.6, y - 58);
+  popText(tr('pHug'), W / 2, 200, 50, t, 0.72, 0.06, '#ff8fc4');
+  if (t > 1.3) bubble(tr('bWelcome'), W * 0.6, y - 58);
 }
 function sceneParty(t) {
   drawSky(); drawPalace(W / 2, 1); drawGround();
@@ -2103,7 +2261,7 @@ function sceneParty(t) {
     bigBee(W * (0.12 + k * 0.19), 410 - hop - (sk === skin ? 24 : 0), sk === skin ? 1.5 : 1.1, sk, Math.sin(t * 8 - k) * 0.25, k > 2, 34, 'happy');
   });
   confettiRain(t, 30);
-  popText('PESTA MADU!', W / 2, 230, 50, t, 0.2, -0.05, '#7cf2ff');
+  popText(tr('pParty'), W / 2, 230, 50, t, 0.2, -0.05, '#7cf2ff');
 }
 function honeyPot(x, y, s) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
@@ -2123,8 +2281,8 @@ function sceneThanks(t) {
   for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + t * 0.9; heart(W / 2 + Math.cos(a) * 140, y + Math.sin(a) * 110, 1 + 0.15 * Math.sin(t * 4 + k), k % 2 ? '#ff5fa2' : '#ffe066'); }
   bigBee(W / 2, y, s, skin, Math.sin(t * 4) * 0.12, false, 34, 'happy');
   if (t > 0.5) medal(W / 2 - 8, y + 60, backOut((t - 0.5) / 0.3) * 1.1);
-  if (t > 0.4) bubble('Terima kasih banyak!', W / 2, y - 74);
-  if (t > 1.2 && Math.floor(t * 2.5) % 2 === 0) outlined('Kamu pahlawan!', W / 2, 112, 32, '#ffe066');
+  if (t > 0.4) bubble(tr('bThanks'), W / 2, y - 74);
+  if (t > 1.2 && Math.floor(t * 2.5) % 2 === 0) outlined(tr('hero'), W / 2, 112, 32, '#ffe066');
 }
 function drawStory() {
   const sc = STORIES[story.kind][story.i], t = story.t, keep = world;
@@ -2144,8 +2302,9 @@ function loop(t) {
 }
 
 /* ================= Pilih kostum ================= */
+const skName = sk => lang === 'en' && sk.en ? sk.en : sk.name;
 function buildSkins() {
-  $('skins').innerHTML = SKINS.map(s => `<button type="button" data-skin="${s.id}" aria-pressed="${s.id === skin}"><canvas width="144" height="112"></canvas><span>${s.name}</span></button>`).join('');
+  $('skins').innerHTML = SKINS.map(s => `<button type="button" data-skin="${s.id}" aria-pressed="${s.id === skin}"><canvas width="144" height="112"></canvas><span>${skName(s)}</span></button>`).join('');
   $('skins').querySelectorAll('button').forEach(b => {
     const c = b.querySelector('canvas').getContext('2d');
     c.setTransform(1.7, 0, 0, 1.7, 0, 0); c.lineJoin = 'round';
@@ -2166,7 +2325,7 @@ const MAX_HISTORY = 300;
 /* Setiap permainan dicatat: nama, skor, level, madu, kostum, tamat/tidak, waktu */
 function recordGame(isEnd) {
   lastGameAt = Date.now();
-  history.push({ name: playerName || 'Tanpa nama', score, level, honey, skin, world, end: !!isEnd, at: lastGameAt });
+  history.push({ name: playerName || 'Tanpa nama', score, level, honey, skin, world, diff, end: !!isEnd, at: lastGameAt });
   if (history.length > MAX_HISTORY) {
     // simpan skor-skor terbaik + permainan terbaru
     const keep = new Set([...history].sort((a, b) => b.score - a.score).slice(0, 100).concat(history.slice(-200)));
@@ -2181,17 +2340,17 @@ function myRank() {
   return i < 0 ? null : { pos: i + 1, of: list.length };
 }
 function fmtWhen(ms) {
-  if (!ms || ms < 1e11) return 'Waktu tidak tercatat';
+  if (!ms || ms < 1e11) return tr('noTime');
   const d = new Date(ms), now = new Date();
-  const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return 'Hari ini, ' + jam;
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ', ' + jam;
+  const jam = d.toLocaleTimeString(tr('locale'), { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return tr('today') + jam;
+  return d.toLocaleDateString(tr('locale'), { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ', ' + jam;
 }
 function skinDot(id) {
   const sk = skinById(id), dot = document.createElement('span');
   dot.className = 'dot';
   dot.style.background = sk.id === 'disko' ? 'conic-gradient(#ff5fa2,#ffd21f,#2fa8ff,#a66bff,#ff5fa2)' : sk.stripe === '#3b2412' ? sk.body : sk.stripe;
-  dot.title = sk.name;
+  dot.title = skName(sk);
   return dot;
 }
 function renderBoard() {
@@ -2203,10 +2362,10 @@ function renderBoard() {
     const li = document.createElement('li'), me = g.at === lastGameAt;
     if (me) li.className = 'me';
     const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = '#' + (list.indexOf(g) + 1);
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name + (me ? ' (barusan)' : '');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = dn(g.name) + (me ? tr('justNow') : '');
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = g.score;
     const sub = document.createElement('span'); sub.className = 'sub';
-    sub.textContent = (g.end ? 'Tamat' : 'Level ' + g.level) + ' · ' + fmtWhen(g.at);
+    sub.textContent = (g.end ? tr('finished') : 'Level ' + g.level) + ' · ' + fmtWhen(g.at);
     li.append(pos, skinDot(g.skin), nm, sc, sub); ol.append(li);
   });
   $('boardEmpty').hidden = list.length > 0;
@@ -2214,10 +2373,10 @@ function renderBoard() {
   const hl = $('hist'); hl.textContent = '';
   history.slice(-3).reverse().forEach(g => {
     const li = document.createElement('li');
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name;
-    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = g.score + ' poin';
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = dn(g.name);
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = tr('pts', g.score);
     const when = document.createElement('span'); when.className = 'when';
-    when.textContent = fmtWhen(g.at) + ' · ' + (g.end ? 'Tamat!' : 'Level ' + g.level) + ' · ' + g.honey + ' madu · ' + skinById(g.skin).name + (g.world && g.world !== 'kebun' ? ' · ' + worldById(g.world).name : '');
+    when.textContent = fmtWhen(g.at) + ' · ' + (g.end ? tr('finishedX') : 'Level ' + g.level) + ' · ' + tr('honey', g.honey) + ' · ' + skName(skinById(g.skin)) + (g.world && g.world !== 'kebun' ? ' · ' + wName(worldById(g.world)) : '') + (g.diff && g.diff !== 'normal' ? ' · ' + tr(g.diff) : '');
     li.append(nm, sc, when); hl.append(li);
   });
   $('histEmpty').hidden = history.length > 0;
@@ -2226,7 +2385,7 @@ function renderBoard() {
   $('stBest').textContent = list.length ? list[0].score : 0;
   $('stEnds').textContent = history.filter(g => g.end).length;
   const rk = myRank();
-  $('oRank').textContent = rk && state === 'over' ? ` · Peringkat #${rk.pos}` : '';
+  $('oRank').textContent = rk && state === 'over' ? tr('rank', rk.pos) : '';
 }
 /* Bar info di bawah layar game */
 function setInfo() {
@@ -2235,23 +2394,23 @@ function setInfo() {
   $('infoNum').style.background = lv.color;
   $('infoTitle').textContent = `Level ${level}: ${lv.name}`;
   $('infoText').textContent = state === 'ready'
-    ? (playerName ? `Hai ${playerName}! ` : '') + 'Ketuk layar atau tekan Spasi untuk terbang.'
+    ? (playerName ? tr('hi', playerName) : '') + tr('tapFly')
     : `${lv.info} ${lv.feat}.`;
 }
 function renderLevels() {
   const items = LEVELS.map((_, i) => {
     const lv = lvAt(i + 1);
     const n = i + 1, cls = ended || n < level ? 'done' : n === level ? 'now' : '';
-    return `<li class="${cls}"><b style="background:${lv.color}">${n}</b><strong>Level ${n}: ${lv.name}</strong><span>Poin ${(n - 1) * PER_LEVEL}–${n * PER_LEVEL - 1}. ${lv.info}</span><span class="feat">${lv.feat}</span></li>`;
+    return `<li class="${cls}"><b style="background:${lv.color}">${n}</b><strong>Level ${n}: ${lv.name}</strong><span>${tr('lvPts', (n - 1) * PER_LEVEL, n * PER_LEVEL - 1)} ${lv.info}</span><span class="feat">${lv.feat}</span></li>`;
   });
-  items.push(`<li class="${ended ? 'now' : ''}"><b style="background:#ffb300">50</b><strong>Ending: Istana Madu</strong><span>Capai poin ${FINISH} dan antar Lulu pulang!</span></li>`);
+  items.push(`<li class="${ended ? 'now' : ''}"><b style="background:#ffb300">50</b><strong>${tr('endTitle')}</strong><span>${tr('endInfo', FINISH)}</span></li>`);
   $('levels').innerHTML = items.join('');
 }
 
 /* ================= Pengaturan ================= */
 function setMode(m) {
   mode = m; document.body.dataset.mode = m;
-  setToggle('nightBtn', m === 'malam', 'Mode malam', 'Mode siang');
+  setToggle('nightBtn', m === 'malam', tr('night'), tr('day'));
   mStep = 0;
   if (stars.length) renderWorlds();
 }
@@ -2314,44 +2473,81 @@ $('pname').addEventListener('input', e => {
 $('clearBtn').addEventListener('click', e => {
   const btn = e.currentTarget;
   if (!btn.dataset.confirm) {
-    btn.dataset.confirm = '1'; btn.textContent = 'Yakin? Tekan sekali lagi untuk menghapus';
-    clearTimeout(clearArmed); clearArmed = setTimeout(() => { delete btn.dataset.confirm; btn.textContent = 'Hapus semua data peringkat'; }, 4000);
+    btn.dataset.confirm = '1'; btn.textContent = tr('clearSure');
+    clearTimeout(clearArmed); clearArmed = setTimeout(() => { delete btn.dataset.confirm; btn.textContent = tr('clear'); }, 4000);
     return;
   }
-  clearTimeout(clearArmed); delete btn.dataset.confirm; btn.textContent = 'Hapus semua data peringkat';
+  clearTimeout(clearArmed); delete btn.dataset.confirm; btn.textContent = tr('clear');
   history = []; lastGameAt = 0; best = 0; store.set('history', history); store.set('best', 0); store.set('board', []);
   renderBoard(); btn.blur();
 });
 $('nightBtn').addEventListener('click', e => { setMode(mode === 'malam' ? 'siang' : 'malam'); store.set('mode', mode); e.currentTarget.blur(); });
-$('easyBtn').addEventListener('click', e => { easy = !easy; store.set('easy', easy); setToggle('easyBtn', easy, 'Mode mudah', 'Mode normal'); e.currentTarget.blur(); if (state === 'ready' || state === 'over') reset(); });
+function setSeg(id, v) {
+  const tr0 = $(id), bs = [...tr0.querySelectorAll('button')], i = Math.max(0, bs.findIndex(b => b.dataset.v === v));
+  tr0.style.setProperty('--i', i);
+  bs.forEach((b, k) => { b.setAttribute('aria-checked', k === i); b.tabIndex = k === i ? 0 : -1; });
+}
+function segKeys(id, pick) {
+  const bs = [...$(id).querySelectorAll('button')];
+  bs.forEach((b, k) => {
+    b.addEventListener('click', () => { pick(b.dataset.v); b.blur(); });
+    b.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return; e.preventDefault();
+      const n = bs[(k + d + bs.length) % bs.length]; pick(n.dataset.v); n.focus();
+    });
+  });
+}
+function setDiff(v) {
+  diff = DIFFS[v] ? v : 'normal'; setSeg('diffSeg', diff); $('diffNote').textContent = tr('note_' + diff);
+}
+segKeys('diffSeg', v => { setDiff(v); store.set('diff', diff); if (state === 'ready' || state === 'over') reset(); });
+segKeys('langSeg', v => { setLang(v); store.set('lang', lang); });
+/* ganti bahasa: semua tulisan di halaman ikut berganti */
+function setLang(v) {
+  lang = T[v] ? v : 'id';
+  document.documentElement.lang = lang;
+  setSeg('langSeg', lang);
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = tr(el.dataset.tp); });
+  document.querySelectorAll('[data-ta]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.ta)); });
+  setToggle('nightBtn', mode === 'malam', tr('night'), tr('day'));
+  setToggle('musicBtn', musicOn, tr('musicOn'), tr('musicOff'));
+  setToggle('soundBtn', sfxOn, tr('sfxOn'), tr('sfxOff'));
+  $('diffNote').textContent = tr('note_' + diff);
+  if (!stars.length) return;
+  buildSkins(); renderWorlds(); renderLevels(); renderBoard(); setInfo(); overText();
+  if (state === 'story') showScene();
+  fit();
+}
 $('musicBtn').addEventListener('click', e => {
-  musicOn = !musicOn; store.set('music', musicOn); setToggle('musicBtn', musicOn, 'Musik nyala', 'Musik mati');
+  musicOn = !musicOn; store.set('music', musicOn); setToggle('musicBtn', musicOn, tr('musicOn'), tr('musicOff'));
   musicOn ? startMusic() : stopMusic(); e.currentTarget.blur();
 });
-$('soundBtn').addEventListener('click', e => { sfxOn = !sfxOn; store.set('sfx', sfxOn); setToggle('soundBtn', sfxOn, 'Efek suara nyala', 'Efek suara mati'); e.currentTarget.blur(); });
+$('soundBtn').addEventListener('click', e => { sfxOn = !sfxOn; store.set('sfx', sfxOn); setToggle('soundBtn', sfxOn, tr('sfxOn'), tr('sfxOff')); e.currentTarget.blur(); });
 
 /* ================= Mulai ================= */
 function start() {
   const saved = {};
   best = saved.best ?? store.get('best', 0);
-  easy = saved.easy ?? store.get('easy', false);
+  diff = store.get('diff', store.get('easy', false) ? 'mudah' : 'normal');
   sfxOn = saved.sfx ?? store.get('sfx', true);
   musicOn = saved.music ?? store.get('music', true);
   skin = skinById(saved.skin ?? store.get('skin', 'klasik')).id;
   playerName = clean(saved.name ?? store.get('name', ''));
   history = (store.get('history', null) || []).filter(g => g && typeof g.name === 'string').map(g => ({
     name: clean(g.name) || 'Tanpa nama', score: Math.max(0, Math.floor(Number(g.score) || 0)), level: Math.min(LEVELS.length, Math.max(1, Math.floor(Number(g.level) || 1))),
-    honey: Math.max(0, Math.floor(Number(g.honey) || 0)), skin: skinById(g.skin).id, world: worldById(g.world).id, end: !!g.end, at: Number(g.at) || 0 }));
+    honey: Math.max(0, Math.floor(Number(g.honey) || 0)), skin: skinById(g.skin).id, world: worldById(g.world).id, diff: DIFFS[g.diff] ? g.diff : 'normal', end: !!g.end, at: Number(g.at) || 0 }));
   if (!history.length) {
     // pindahkan skor terbaik dari versi sebelumnya
     (store.get('board', []) || []).forEach((r, i) => { if (r && typeof r.name === 'string') history.push({ name: clean(r.name) || 'Tanpa nama', score: Math.floor(Number(r.best) || 0), level: levelOf(Math.floor(Number(r.best) || 0)), honey: 0, skin: skinById(r.skin).id, end: false, at: i + 1 }); });
     if (history.length) store.set('history', history);
   }
   const hr = new Date().getHours();
+  lang = T[store.get('lang', 'id')] ? store.get('lang', 'id') : 'id';
   setMode(saved.mode ?? store.get('mode', hr >= 18 || hr < 6 ? 'malam' : 'siang'));
-  setToggle('easyBtn', easy, 'Mode mudah', 'Mode normal');
-  setToggle('musicBtn', musicOn, 'Musik nyala', 'Musik mati');
-  setToggle('soundBtn', sfxOn, 'Efek suara nyala', 'Efek suara mati');
+  setDiff(diff);
+  setLang(store.get('lang', 'id'));
   $('pname').value = playerName;
   unlocked = !!store.get('unlocked', false) || history.some(g => g.level >= 5 || g.end);
   world = unlocked ? worldById(store.get('world', 'kebun')).id : 'kebun';
