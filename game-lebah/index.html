@@ -436,7 +436,7 @@ const LEVELS = [
   { name: 'Kebun Bunga',      info: 'Lewati sarang madu dan bunga.',          color: '#7be07f', feat: 'Tetes madu: +1 poin' },
   { name: 'Taman Venus',      info: 'Venus penangkap lalat menggigit ke atas!', color: '#c4f07a', feat: 'Perisai gelembung: kebal 1 kali tabrakan' },
   { name: 'Sarang Bergoyang', info: 'Sarang madu naik turun.',                 color: '#ffcd3c', feat: 'Magnet madu: tetes madu mendekat sendiri' },
-  { name: 'Sarang Laba-laba', info: 'Laba-laba bergelantungan di celah.',       color: '#d4b5ff', feat: 'Jam pasir: semua jadi pelan sebentar' },
+  { name: 'Sarang Laba-laba', info: 'Laba-laba naik turun di celah. Terbang di bawahnya!', color: '#d4b5ff', feat: 'Jam pasir: semua jadi pelan sebentar' },
   { name: 'Badai Angin',      info: 'Angin bertiup dan burung melempar cacing!', color: '#9fd8ff', feat: 'Madu emas: +5 poin sekaligus' }
 ];
 const PER_LEVEL = 10, FINISH = PER_LEVEL * LEVELS.length;
@@ -463,7 +463,7 @@ function makePipe(x, gapY) {
   const trap = lv >= 2 && Math.random() < (lv === 2 ? 0.5 : 0.3);
   const spider = !trap && lv >= 4 && Math.random() < (lv === 4 ? 0.6 : 0.35);
   const amp = lv >= 3 && !spider && Math.random() < 0.7 ? 22 + Math.random() * 14 : 0;
-  const gap = s.gap - (lv - 1) * 5 + (trap ? 30 : 0) + (spider ? 30 : 0);
+  const gap = s.gap - (lv - 1) * 5 + (trap ? 30 : 0) + (spider ? 50 : 0);
   const minY = 90 + gap / 2, maxY = GROUND - 130 - gap / 2;
   const y = gapY !== undefined ? gapY : minY + Math.random() * (maxY - minY);
   nextColor = (nextColor + 1) % FLOWER_COLORS.length;
@@ -625,7 +625,8 @@ function update(dt) {
   for (const p of pipes) {
     p.y = p.base + (p.amp ? Math.sin(time * 1.6 + p.ph) * p.amp : 0);
     if (p.trap) trapCycle(p);
-    if (p.spider) p.sy = p.y - p.gap / 2 + 26 + (0.5 + 0.5 * Math.sin(time * 2.2 + p.ph)) * (p.gap - 64);
+    // laba-laba hanya naik turun di bagian atas celah: dekat bunga selalu ada jalan aman
+    if (p.spider) p.sy = p.y - p.gap / 2 + 24 + (0.5 + 0.5 * Math.sin(time * 1.8 + p.ph)) * p.gap * 0.3;
   }
 
   if (state === 'play') {
@@ -659,7 +660,7 @@ function update(dt) {
       } else {
         hit = hit || (bee.x - p.x) ** 2 + (bee.y - (bot + 38)) ** 2 < (r + 36) ** 2 || hitRect(bee.x, bee.y, r, p.x - 12, bot + 38, p.x + 12, GROUND);
       }
-      if (p.spider) hit = hit || (bee.x - p.x) ** 2 + (bee.y - p.sy) ** 2 < (r + 13) ** 2;
+      if (p.spider) hit = hit || (bee.x - p.x) ** 2 + (bee.y - p.sy) ** 2 < (r + 10) ** 2;
       if (hit) gameOver();
     }
     if (pipes.length && pipes[0].x < -90) pipes.shift();
