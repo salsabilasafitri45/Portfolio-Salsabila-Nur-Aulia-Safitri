@@ -1601,9 +1601,13 @@ function topSihir(p) {
   ctx.lineWidth = 4; ctx.strokeStyle = L; ctx.strokeRect(x, -10, w, bottom + 10);
   rr(x - 6, bottom - 22, w + 12, 22, 6); ctx.fillStyle = '#b3b5d6'; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
   const hs = houseOf(p);
-  poly(ctx, [[p.x - 16, bottom - 72], [p.x + 16, bottom - 72], [p.x + 16, bottom - 26], [p.x, bottom - 35], [p.x - 16, bottom - 26]], HOUSES[hs].c, L, 2.5);
-  ctx.fillStyle = HOUSES[hs].a; ctx.fillRect(p.x - 14.5, bottom - 70, 29, 4);
-  houseIcon(hs, p.x, bottom - 51);
+  const H0 = HOUSES[hs], wv = Math.sin(time * 3 + p.x * 0.05) * 1.5;
+  rr(p.x - 21, bottom - 84, 42, 6, 3); ctx.fillStyle = '#8a5428'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  poly(ctx, [[p.x - 18, bottom - 80], [p.x + 18, bottom - 80], [p.x + 18, bottom - 24 + wv], [p.x, bottom - 33 + wv], [p.x - 18, bottom - 24 + wv]], H0.c, L, 2.5);
+  ctx.strokeStyle = H0.a; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(p.x - 14, bottom - 76); ctx.lineTo(p.x + 14, bottom - 76); ctx.lineTo(p.x + 14, bottom - 30 + wv); ctx.lineTo(p.x, bottom - 37 + wv); ctx.lineTo(p.x - 14, bottom - 30 + wv); ctx.closePath(); ctx.stroke();
+  for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + sd * (0.45 + k * 0.42); E(ctx, p.x + Math.cos(a) * 13.5, bottom - 55 + Math.sin(a) * 13.5, 2.8, 1.4, a + Math.PI / 2, H0.a); }
+  E(ctx, p.x, bottom - 55, 10.5, 10.5, 0, H0.c, H0.a, 1.6);
+  houseIcon(hs, p.x, bottom - 55);
 }
 function bottomSihir(p) {
   const cx = p.x, cy = p.y + p.gap / 2 + 38;
@@ -1884,11 +1888,12 @@ function bottomElektro(p) {
 }
 function groundWorld() {
   if (world === 'pahlawan' && mode === 'malam') {
-    ctx.fillStyle = '#8a6ae0'; ctx.fillRect(0, GROUND, W, 16);
-    ctx.fillStyle = '#4a3591'; ctx.fillRect(0, GROUND + 16, W, H - GROUND - 16);
+    ctx.fillStyle = '#7a4a86'; ctx.fillRect(0, GROUND, W, 16);
+    ctx.fillStyle = '#3a2048'; ctx.fillRect(0, GROUND + 16, W, H - GROUND - 16);
     const off = state === 'play' ? (time * 150) % 90 : 0;
     for (let x = -off; x < W + 90; x += 90) {
-      E(ctx, x + 20, GROUND + 40, 14, 5, 0, '#3b2a78', L, 2); E(ctx, x + 64, GROUND + 58, 8, 3.5, 0, '#3b2a78', L, 1.8);
+      ctx.lineWidth = 2; ctx.strokeStyle = '#ff9a4d'; ctx.beginPath(); ctx.moveTo(x + 4, GROUND + 26); ctx.lineTo(x + 14, GROUND + 32); ctx.lineTo(x + 10, GROUND + 42); ctx.stroke();
+      E(ctx, x + 20, GROUND + 40, 14, 5, 0, '#2c1638', L, 2); E(ctx, x + 64, GROUND + 58, 8, 3.5, 0, '#2c1638', L, 1.8);
       poly(ctx, [[x + 46, GROUND + 30], [x + 50, GROUND + 20], [x + 54, GROUND + 30]], '#5ff0e0', L, 1.5);
     }
   } else if (world === 'pahlawan') {
@@ -2214,15 +2219,16 @@ function houseIcon(i, x, y) {
 }
 function skySihir() {
   const night = mode === 'malam';
-  skyGrad(night ? ['#0b0f33', '#24296b', '#4a4c9a'] : ['#5fb4ff', '#a6d8ff', '#e9f6ff']);
+  skyGrad(night ? ['#1d1450', '#4a2a7e', '#9a4a8e', '#e07a8e'] : ['#6fa6d6', '#b8cfe2', '#f7dcae']);
   if (night) {
     starField(45, 0.7); cuteMoon(W - 78, 86, 36, '#fff0aa', '#e6c65c');
     for (let i = 0; i < 6; i++) { const f = flies[i], x = ((f.x * W * 1.2 - scroll(10) + i * 61) % (W + 40) + W + 40) % (W + 40) - 20; const fa = Math.min(1, Math.max(0, (Math.abs(x - (W - 78)) - 44) / 40)); if (fa <= 0) continue; ctx.globalAlpha = fa; candle(x, 46 + (i % 3) * 38 + Math.sin(time * 1.4 + i) * 7, i); ctx.globalAlpha = 1; }
-  } else { cuteSun(W - 70, 80); skyClouds(3, false, 160); }
+  } else { cuteSun(W - 70, 80); skyClouds(4, false, 140); }
+  if (night) skyClouds(2, true, 170);
   dragonFly(night);
-  farRidge(SB, 175, 0.005, scroll(5), night ? '#232a5e' : '#9db8d8', 2.1);
-  farRidge(SB, 105, 0.01, scroll(8), night ? '#1f3d4f' : '#86c2a2', 0.4);
-  haze(SB - 190, night ? '30,30,80' : '233,246,255', 0.42);
+  farRidge(SB, 175, 0.005, scroll(5), night ? '#3a2a6e' : '#9fb0c8', 2.1);
+  farRidge(SB, 105, 0.01, scroll(8), night ? '#2a3a5a' : '#8fb89a', 0.4);
+  haze(SB - 190, night ? '120,60,130' : '250,236,210', 0.38);
   land(SB, night ? '#24553e' : '#5cc458');
   strip(26, 1860, [[340, 345, castleZone], [960, 280, villageZone], [1540, 300, forestZone]]);
 }
@@ -2263,60 +2269,87 @@ function drawDragon(x, y, s, night) {
   ctx.restore();
 }
 function castle(x, base, night) {
-  const st = night ? '#7c7898' : '#dcd5c6', sh = night ? '#625e7e' : '#c2baa8', roof = night ? '#2c3566' : '#46598c', win = night ? '#ffd86b' : '#4f6398';
-  const towers = [[-128, 26, 118, 42], [-74, 22, 158, 50], [-22, 34, 216, 72], [26, 24, 146, 48], [72, 30, 108, 40], [116, 20, 132, 44]];
-  towers.forEach(([dx, w, h, rh], i) => {
-    const tx = x + dx;
-    if (night) E(ctx, tx, base - h + 26, 12, 12, 0, 'rgba(255,210,100,.22)');
-    rr(tx - w / 2, base - h, w, h + 2, 3); ctx.fillStyle = st; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = sh; ctx.fillRect(tx + w * 0.12, base - h, w, h + 2);
-    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(tx - w / 2 + 3, base - h + 3, 3, h);
-    ctx.strokeStyle = 'rgba(59,36,18,.16)'; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let y = base - h + 30, r2 = 0; y < base; y += 14, r2++) { ctx.moveTo(tx - w / 2, y); ctx.lineTo(tx + w / 2, y); const bxk = tx - w / 2 + (r2 % 2 ? 6 : 12); ctx.moveTo(bxk, y); ctx.lineTo(bxk, y + 14); }
-    ctx.stroke(); ctx.restore();
-    rr(tx - w / 2, base - h, w, h + 2, 3); ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
-    poly(ctx, [[tx - w / 2 - 5, base - h + 2], [tx, base - h - rh], [tx + w / 2 + 5, base - h + 2]], roof, L, 2.5);
-    poly(ctx, [[tx - w / 2 - 1, base - h], [tx - 1, base - h - rh + 8], [tx - w * 0.18, base - h]], 'rgba(255,255,255,.18)');
-    rr(tx - w / 2 - 4, base - h - 2, w + 8, 6, 2); ctx.fillStyle = sh; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.stroke();
-    const fi = [0, -1, 1, -1, 2, 3][i];
-    if (fi >= 0) flag(tx, base - h - rh + 2, 20, HOUSES[fi].c, i);
-    else E(ctx, tx, base - h - rh - 1, 2.6, 2.6, 0, '#ffcf33', L, 1.3);
-    archWin(tx, base - h + 18, 4.5, 9, win);
-    if (h > 140) archWin(tx, base - h + 58, 4.5, 9, win);
-  });
-  // aula besar dengan jendela tinggi
-  box(x - 114, base - 74, 142, 76, 3, st, 0.1);
-  poly(ctx, [[x - 118, base - 72], [x - 100, base - 96], [x + 12, base - 96], [x + 32, base - 72]], roof, L, 2.5);
-  for (let i = 0; i < 5; i++) archWin(x - 96 + i * 27, base - 58, 6, 26, win);
-  // dinding kanan bergerigi + gerbang
-  box(x + 32, base - 58, 102, 60, 3, st, 0.1); ctx.strokeStyle = L;
-  for (let i = 0; i < 6; i++) { rr(x + 34 + i * 17, base - 68, 11, 12, 2); ctx.fillStyle = st; ctx.fill(); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(x + 70, base + 1); ctx.lineTo(x + 70, base - 22); ctx.arc(x + 82, base - 22, 12, Math.PI, 0); ctx.lineTo(x + 94, base + 1);
+  const st = night ? '#9a8cb4' : '#e6d2a8', sh = night ? '#76699a' : '#c9ae82', roof = night ? '#2a2d48' : '#4b5068', win = night ? '#ffd86b' : '#5a6a96';
+  const spire = (tx, ty, w, rh, fi) => {
+    poly(ctx, [[tx - w, ty], [tx, ty - rh], [tx + w, ty]], roof, L, 2.5);
+    poly(ctx, [[tx - w + 3, ty - 1], [tx - 1, ty - rh + 8], [tx - w * 0.35, ty - 1]], 'rgba(255,255,255,.16)');
+    if (fi >= 0) flag(tx, ty - rh + 2, 16, HOUSES[fi].c, tx); else E(ctx, tx, ty - rh - 1, 2.4, 2.4, 0, '#ffcf33', L, 1.2);
+  };
+  const tower = (tx, w, h, rh, fi, ov) => {
+    rr(tx - w / 2, base - h, w, h + 2, 4); ctx.fillStyle = st; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = sh; ctx.fillRect(tx + w * 0.15, base - h, w, h + 2);
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(tx - w / 2 + 3, base - h, 3, h);
+    ctx.strokeStyle = 'rgba(59,36,18,.14)'; ctx.lineWidth = 1.3; ctx.beginPath(); for (let y = base - h + 22; y < base; y += 13) { ctx.moveTo(tx - w / 2, y); ctx.lineTo(tx + w / 2, y); } ctx.stroke();
+    ctx.restore();
+    rr(tx - w / 2, base - h, w, h + 2, 4); ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
+    rr(tx - w / 2 - 3, base - h - 3, w + 6, 7, 2); ctx.fillStyle = sh; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+    if (night) E(ctx, tx, base - h + 22, 10, 10, 0, 'rgba(255,210,100,.25)');
+    archWin(tx, base - h + 16, Math.max(3, w * 0.13), 8, win);
+    if (h > 130) archWin(tx, base - h + 54, Math.max(3, w * 0.13), 8, win);
+    spire(tx, base - h - 2, w / 2 + (ov || 4), rh, fi);
+  };
+  // gugus menara kanan yang runcing-runcing
+  tower(x + 150, 20, 104, 52, -1);
+  tower(x + 104, 14, 200, 56, 3);
+  tower(x + 128, 26, 150, 70, -1);
+  tower(x + 82, 28, 132, 64, 2);
+  tower(x + 58, 20, 104, 48, -1);
+  box(x + 44, base - 78, 120, 80, 3, st, 0.12); ctx.strokeStyle = L;
+  for (let r2 = 0; r2 < 2; r2++) for (let k = 0; k < 6; k++) archWin(x + 56 + k * 19, base - 66 + r2 * 26, 3.5, 7, win);
+  for (let k = 0; k < 7; k++) poly(ctx, [[x + 46 + k * 19, base - 78], [x + 50 + k * 19, base - 90], [x + 54 + k * 19, base - 78]], roof, L, 1.8);
+  ctx.beginPath(); ctx.moveTo(x + 118, base + 1); ctx.lineTo(x + 118, base - 18); ctx.arc(x + 128, base - 18, 10, Math.PI, 0); ctx.lineTo(x + 138, base + 1);
   ctx.fillStyle = night ? '#ffcf6b' : '#5a3d22'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+  // aula besar memanjang dengan atap batu tulis
+  box(x - 136, base - 72, 128, 74, 3, st, 0.1); ctx.strokeStyle = L;
+  poly(ctx, [[x - 140, base - 70], [x - 126, base - 100], [x - 18, base - 100], [x - 4, base - 70]], roof, L, 2.5);
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x - 124, base - 96, 104, 5);
+  for (let k = 0; k < 6; k++) { const px = x - 136 + k * 25.6; ctx.fillStyle = sh; ctx.fillRect(px - 2, base - 70, 4, 72); }
+  for (let k = 0; k < 5; k++) archWin(x - 123 + k * 25.6, base - 56, 5.5, 26, win);
+  for (let k = 0; k < 6; k++) { const px = x - 136 + k * 25.6; poly(ctx, [[px - 4, base - 70], [px, base - 88], [px + 4, base - 70]], roof, L, 1.8); }
+  // menara bundar besar dengan kerucut raksasa
+  tower(x + 16, 48, 168, 100, 0, 9);
+  tower(x - 140, 22, 96, 44, 1);
 }
 function castleZone(cx) {
   const night = mode === 'malam', CT = SB - 118, l = cx - 20, r = cx + 320;
-  waterBand(l, r, SL, SB, night ? '#24427e' : '#5fb6e8', night ? '#152a5a' : '#3a8fd0');
-  if (night) { for (let k = 0; k < 4; k++) E(ctx, cx + 200, SL + 12 + k * 13, 24 - k * 4, 2.4, 0, 'rgba(255,240,170,.55)'); }
+  waterBand(l, r, SL, SB, night ? '#3a2f78' : '#5f9ec0', night ? '#22184e' : '#3a78a8');
+  if (night) { for (let k = 0; k < 4; k++) E(ctx, cx + 200, SL + 12 + k * 13, 24 - k * 4, 2.4, 0, 'rgba(255,240,170,.5)'); }
   ripples(l, r, SL, [[18, 70, 8], [40, 90, 11]], night);
-  // perahu kecil berlentera
-  const bob = Math.sin(time * 1.8) * 1.5, bx = cx + 120;
-  poly(ctx, [[bx - 20, SL + 22 + bob], [bx + 20, SL + 22 + bob], [bx + 14, SL + 31 + bob], [bx - 14, SL + 31 + bob]], '#8a5428', L, 2.5);
-  ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.beginPath(); ctx.moveTo(bx + 10, SL + 22 + bob); ctx.lineTo(bx + 10, SL + 6 + bob); ctx.stroke();
-  if (night) E(ctx, bx + 10, SL + 4 + bob, 9, 9, 0, 'rgba(255,220,120,.35)');
-  E(ctx, bx + 10, SL + 4 + bob, 3.5, 4, 0, night ? '#ffe680' : '#fff6dc', L, 1.5);
+  const bob = Math.sin(time * 1.8) * 1.5;
+  for (const [bx, ph] of [[cx + 150, 0], [cx + 210, 1.5]]) {
+    const b2 = Math.sin(time * 1.8 + ph) * 1.5;
+    poly(ctx, [[bx - 16, SL + 22 + b2], [bx + 16, SL + 22 + b2], [bx + 11, SL + 30 + b2], [bx - 11, SL + 30 + b2]], '#8a5428', L, 2.2);
+    ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.beginPath(); ctx.moveTo(bx + 8, SL + 22 + b2); ctx.lineTo(bx + 8, SL + 8 + b2); ctx.stroke();
+    if (night) E(ctx, bx + 8, SL + 6 + b2, 9, 9, 0, 'rgba(255,220,120,.35)');
+    E(ctx, bx + 8, SL + 6 + b2, 3.2, 3.6, 0, night ? '#ffe680' : '#fff6dc', L, 1.4);
+  }
   hill(r, 60, SL - 70, SB + 3, night ? '#24553e' : '#5cc458');
-  // tebing batu tempat kastel berdiri (bukan melayang)
+  // tebing batu tempat kastel berdiri
   ctx.beginPath(); ctx.moveTo(cx - 336, SB + 3);
   ctx.bezierCurveTo(cx - 326, SB - 54, cx - 304, CT + 6, cx - 274, CT);
   ctx.lineTo(cx + 12, CT); ctx.bezierCurveTo(cx + 40, CT + 8, cx + 52, SB - 46, cx + 72, SB + 3); ctx.closePath();
-  ctx.fillStyle = night ? '#4b4868' : '#a3a2b0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = L; ctx.stroke();
-  ctx.strokeStyle = 'rgba(59,36,18,.32)'; ctx.lineWidth = 2; ctx.beginPath();
-  for (const [a, b, c] of [[-290, 40, 50], [-200, 70, 40], [-110, 30, 60], [-30, 80, 34], [-240, 96, 30]]) { ctx.moveTo(cx + a, CT + b); ctx.quadraticCurveTo(cx + a + c / 2, CT + b - 8, cx + a + c, CT + b + 4); }
+  const cg = ctx.createLinearGradient(cx - 336, 0, cx + 72, 0); cg.addColorStop(0, night ? '#5a5278' : '#a59a8a'); cg.addColorStop(1, night ? '#3a3458' : '#7d7266');
+  ctx.fillStyle = cg; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = L; ctx.stroke();
+  ctx.strokeStyle = 'rgba(59,36,18,.3)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (const [a, b, c] of [[-290, 40, 50], [-200, 70, 40], [-110, 30, 60], [-240, 96, 30], [-150, 100, 44]]) { ctx.moveTo(cx + a, CT + b); ctx.quadraticCurveTo(cx + a + c / 2, CT + b - 8, cx + a + c, CT + b + 4); }
   ctx.stroke();
+  for (const [a, b] of [[-260, 60], [-170, 40], [-60, 70], [-220, 100]]) blob([[cx + a, CT + b, 6], [cx + a + 8, CT + b - 2, 7], [cx + a + 15, CT + b + 1, 5]], night ? '#2f6b4a' : '#6fb85a', 0.8);
   rr(cx - 282, CT - 5, 300, 10, 5); ctx.fillStyle = night ? '#2f6b4a' : '#6fd36a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = L; ctx.stroke();
+  // tangga batu menuruni tebing ke rumah perahu
+  const sp = [[cx - 12, CT + 2], [cx + 24, CT + 46], [cx + 6, CT + 74], [cx + 48, SB - 6]];
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); sp.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q));
+  ctx.lineWidth = 12; ctx.strokeStyle = L; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = night ? '#a898c0' : '#e2c99c'; ctx.stroke(); ctx.lineCap = 'butt';
+  ctx.strokeStyle = 'rgba(59,36,18,.45)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < 3; i++) { const [ax, ay] = sp[i], [bx2, by2] = sp[i + 1]; for (let t = 0.12; t < 1; t += 0.16) { const px = ax + (bx2 - ax) * t, py = ay + (by2 - ay) * t; ctx.moveTo(px - 3, py - 3); ctx.lineTo(px + 3, py + 3); } }
+  ctx.stroke();
+  const hx = cx + 66;
+  gShadow(hx, 18, SB);
+  box(hx - 13, SB - 26, 26, 28, 3, night ? '#9a8cb4' : '#e6d2a8', 0.14); ctx.strokeStyle = L;
+  poly(ctx, [[hx - 16, SB - 25], [hx, SB - 54], [hx + 16, SB - 25]], night ? '#2a2d48' : '#4b5068', L, 2.5);
+  ctx.beginPath(); ctx.moveTo(hx - 6, SB + 1); ctx.lineTo(hx - 6, SB - 10); ctx.arc(hx, SB - 10, 6, Math.PI, 0); ctx.lineTo(hx + 6, SB + 1); ctx.fillStyle = night ? '#ffcf6b' : '#5a3d22'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
   castle(cx - 138, CT, night);
 }
+/* jalan belanja penyihir: toko-toko miring, papan gantung, lentera, dan bank berkubah dengan naga */
 function cottage(x, base, w, h, roofC, night, shop) {
   const peak = base - h - w * 0.55;
   puffs(x + w * 0.2 + 5, base - h - 30, 4, 0.25, 50, night ? '#a7acc8' : '#f2f2f6', 0.9);
@@ -2346,13 +2379,78 @@ function cottage(x, base, w, h, roofC, night, shop) {
     E(ctx, 0, 9, 6, 4.5, 0, '#2a2a33', '#ffcf33', 1.5); ctx.restore();
   }
 }
+function shop(x, base, w, h, lean, wall, trim, sign, night, seed) {
+  gShadow(x, w * 0.6, base);
+  ctx.save(); ctx.translate(x, base); ctx.transform(1, 0, lean, 1, 0, 0);
+  if (seed % 2) { rr(w * 0.18, -h - 30, 12, 32, 2); ctx.fillStyle = '#a0523a'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = L; ctx.stroke(); rr(w * 0.18 - 2, -h - 33, 16, 6, 2); ctx.fill(); ctx.stroke(); }
+  poly(ctx, [[-w / 2 - 5, -h + 2], [-w / 2 + 4, -h - 26], [w / 2 - 4, -h - 26], [w / 2 + 5, -h + 2]], night ? '#2a2d48' : '#4b5068', L, 2.5);
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(-w / 2 + 6, -h - 22, w - 12, 4);
+  box(-w / 2, -h, w, h + 2, 3, wall, 0.16); ctx.strokeStyle = L;
+  if (seed % 3 === 0) { ctx.save(); rr(-w / 2, -h, w, h, 3); ctx.clip(); ctx.strokeStyle = 'rgba(59,36,18,.16)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let y = -h + 8; y < 0; y += 8) { ctx.moveTo(-w / 2, y); ctx.lineTo(w / 2, y); } ctx.stroke(); ctx.restore(); }
+  const win = night ? '#ffd86b' : '#cfe4f7';
+  for (let y = -h + 16, f = 0; y < -60; y += 36, f++) {
+    ctx.fillStyle = trim; ctx.fillRect(-w / 2 + 1.5, y + 26, w - 3, 4);
+    if (f === 0 && seed % 2 === 0) { rr(-w * 0.3, y - 2, w * 0.6, 24, 4); ctx.fillStyle = trim; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); rr(-w * 0.24, y + 2, w * 0.48, 17, 3); ctx.fillStyle = win; ctx.fill(); ctx.stroke(); }
+    else { archWin(-w * 0.22, y + 6, 5, 12, win); archWin(w * 0.22, y + 6, 5, 12, win); }
+  }
+  rr(-w / 2 + 5, -46, w * 0.62, 34, 4); ctx.fillStyle = trim; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+  rr(-w / 2 + 9, -42, w * 0.62 - 8, 26, 3); ctx.fillStyle = night ? '#ffe9a8' : '#e6f3ff'; ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.beginPath(); for (let k = 1; k < 3; k++) { const mx = -w / 2 + 9 + (w * 0.62 - 8) * k / 3; ctx.moveTo(mx, -42); ctx.lineTo(mx, -16); } ctx.stroke();
+  for (let k = 0; k < 3; k++) E(ctx, -w / 2 + 16 + k * 10, -20, 3, 4, 0, ['#ff6f91', '#7cf2ff', '#ffd21f'][(k + seed) % 3], L, 1.2);
+  rr(w / 2 - 19, -34, 14, 35, 6); ctx.fillStyle = trim; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke(); E(ctx, w / 2 - 8, -17, 1.4, 1.4, 0, '#ffd21f');
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w / 2, -76); ctx.lineTo(w / 2 + 16, -76); ctx.moveTo(w / 2 + 3, -76); ctx.quadraticCurveTo(w / 2 + 4, -68, w / 2 + 10, -68); ctx.stroke();
+  const sw = Math.sin(time * 2 + seed) * 0.08;
+  ctx.save(); ctx.translate(w / 2 + 11, -76); ctx.rotate(sw);
+  ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, 4); ctx.moveTo(4, 0); ctx.lineTo(4, 4); ctx.stroke();
+  E(ctx, 0, 14, 13, 10, 0, sign, L, 2); E(ctx, 0, 14, 9, 6.5, 0, null, '#ffe9a8', 1.5);
+  ctx.restore();
+  ctx.restore();
+}
+function wallLantern(x, y, night) {
+  if (night) E(ctx, x, y, 14, 14, 0, 'rgba(255,210,100,.3)');
+  ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.beginPath(); ctx.moveTo(x - 8, y - 12); ctx.lineTo(x, y - 12); ctx.lineTo(x, y - 8); ctx.stroke();
+  poly(ctx, [[x - 6, y - 8], [x + 6, y - 8], [x + 4, y + 6], [x - 4, y + 6]], night ? '#ffe680' : '#fff4c8', L, 2);
+  poly(ctx, [[x - 7, y - 8], [x, y - 14], [x + 7, y - 8]], '#3d3d47', L, 1.8);
+}
+function bank(x, base, night) {
+  const w = '#f2ede2', sh2 = '#d6cdb8';
+  gShadow(x, 66, base);
+  box(x - 50, base - 110, 100, 112, 3, w, 0.12); ctx.strokeStyle = L;
+  rr(x - 54, base - 116, 108, 9, 3); ctx.fillStyle = sh2; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+  for (const dx of [-36, -12, 12, 36]) { rr(x + dx - 5, base - 50, 10, 50, 3); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); }
+  rr(x - 50, base - 58, 100, 8, 2); ctx.fillStyle = sh2; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  for (const dx of [-24, 0, 24]) archWin(x + dx, base - 94, 6, 22, night ? '#ffd86b' : '#9fb9d8');
+  ctx.beginPath(); ctx.moveTo(x - 9, base + 1); ctx.lineTo(x - 9, base - 22); ctx.arc(x, base - 22, 9, Math.PI, 0); ctx.lineTo(x + 9, base + 1); ctx.fillStyle = night ? '#ffcf6b' : '#5a3d22'; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+  box(x - 32, base - 158, 64, 44, 4, w, 0.12); ctx.strokeStyle = L;
+  for (const dx of [-24, -8, 8, 24]) { ctx.fillStyle = sh2; ctx.fillRect(x + dx - 2, base - 156, 4, 40); }
+  for (const dx of [-16, 0, 16]) archWin(x + dx, base - 146, 3.5, 12, night ? '#ffd86b' : '#9fb9d8');
+  rr(x - 36, base - 162, 72, 7, 3); ctx.fillStyle = sh2; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, base - 162, 32, 30, 0, Math.PI, 0); ctx.closePath();
+  const dg = ctx.createLinearGradient(x - 32, 0, x + 32, 0); dg.addColorStop(0, '#9fd8c4'); dg.addColorStop(1, '#4f9a86');
+  ctx.fillStyle = dg; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(59,36,18,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (const k of [-16, 0, 16]) { ctx.moveTo(x + k, base - 162); ctx.quadraticCurveTo(x + k * 0.6, base - 184, x, base - 192); } ctx.stroke();
+  ctx.save(); ctx.translate(x + 4, base - 196);
+  const fl = reduced ? 0 : Math.sin(time * 1.6) * 0.25, body = night ? '#8a8fa6' : '#d9d4c8', dk = night ? '#6a6f86' : '#b5ad9c';
+  dragonWing(8, -8, -0.9 + fl, dk); 
+  ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(14, 6); ctx.quadraticCurveTo(40, 18, 30, 38); ctx.lineWidth = 9; ctx.strokeStyle = L; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = body; ctx.stroke(); ctx.lineCap = 'butt';
+  E(ctx, 0, 4, 22, 14, -0.2, body, L, 2.5); E(ctx, -4, 10, 14, 5, -0.2, '#efe6d0');
+  for (const [lx, ly] of [[-12, 16], [10, 16]]) { rr(lx - 4, ly, 8, 12, 3); ctx.fillStyle = body; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = L; ctx.stroke(); }
+  ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-14, -4); ctx.quadraticCurveTo(-24, -22, -30, -26); ctx.lineWidth = 11; ctx.strokeStyle = L; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = body; ctx.stroke(); ctx.lineCap = 'butt';
+  poly(ctx, [[-34, -36], [-28, -48], [-29, -34]], '#f4e3c0', L, 1.6); poly(ctx, [[-40, -36], [-39, -49], [-35, -36]], '#f4e3c0', L, 1.6);
+  E(ctx, -36, -28, 11, 8.5, -0.15, body, L, 2.5); E(ctx, -46, -25, 7, 5, 0, body, L, 2.2); E(ctx, -40, -26, 7, 6, 0, body);
+  E(ctx, -36, -31, 3.6, 4, 0, '#fff', L, 1.3); E(ctx, -37, -30.5, 1.8, 2.3, 0, L);
+  E(ctx, -31, -24, 2.5, 1.6, 0, 'rgba(255,95,162,.55)');
+  dragonWing(-2, -6, -0.55 + fl * 0.8, body);
+  if (Math.sin(time * 1.1) > 0.75) { const g = (Math.sin(time * 1.1) - 0.75) / 0.25; poly(ctx, [[-52, -25], [-52 - 24 * g, -34], [-52 - 18 * g, -24], [-52 - 26 * g, -15], [-52, -21]], '#ff7a1a', L, 2); poly(ctx, [[-53, -24], [-53 - 12 * g, -27], [-53 - 9 * g, -23], [-53 - 13 * g, -19]], '#ffe066'); }
+  ctx.restore();
+}
 function villageZone(cx) {
   const night = mode === 'malam';
-  cottage(cx - 215, SB, 86, 54, '#7a4a3a', night, false);
-  cottage(cx - 100, SB, 64, 70, '#46598c', night, false);
-  cottage(cx + 16, SB, 92, 50, '#8a3b46', night, true);
-  cottage(cx + 156, SB, 76, 60, '#5a6b3a', night, false);
-  for (const dx of [-155, 92, 236]) stdLamp(cx + dx, SB, night);
+  shop(cx - 236, SB, 54, 150, 0.04, '#7a4d3a', '#2f5a4a', '#b3202a', night, 1);
+  shop(cx - 150, SB, 52, 176, -0.03, '#4f7a6a', '#7a2a3a', '#1f4fa8', night, 0);
+  bank(cx - 36, SB, night);
+  shop(cx + 82, SB, 54, 160, 0.035, '#8a5a8a', '#2a3a6a', '#f2c21b', night, 3);
+  shop(cx + 164, SB, 50, 138, -0.04, '#6a6f86', '#8a3b46', '#1f7a3a', night, 2);
 }
 function pine(x, base, h, fill, night) {
   gShadow(x, h * 0.3, base);
@@ -2387,16 +2485,63 @@ function forestZone(cx) {
 }
 
 /* ============ MARVEL UNIVERSE: siang = kota pahlawan, malam = planet luar angkasa ============ */
+function stripXs(spd, period, at, half) { const off = scroll(spd), x0 = ((at - off) % period + period) % period; return [x0, x0 - period].filter(x => x + half > -30 && x - half < W + 30); }
+/* bara api yang naik pelan, memberi suasana pertempuran */
+function embers(n, hot) {
+  for (let i = 0; i < n; i++) {
+    const sp = 0.05 + ((i * 7) % 9) * 0.008, ph = (time * sp + i * 0.137) % 1;
+    const x = ((i * 97.3 + Math.sin(time * 0.8 + i) * 14 - scroll(30)) % (W + 40) + W + 40) % (W + 40) - 20;
+    const y = GROUND - 10 - ph * (GROUND - 60);
+    ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
+    E(ctx, x, y, 5, 5, 0, hot ? 'rgba(255,120,40,.3)' : 'rgba(255,190,80,.3)');
+    E(ctx, x, y, 1.9, 1.9, 0, hot ? '#ffb347' : '#fff0a0');
+  }
+  ctx.globalAlpha = 1;
+}
+/* portal langit di atas menara, dengan sinar biru dari puncak menara */
+function skyRift(x, y, r) {
+  const by = GROUND - 356, pul = 0.5 + 0.5 * Math.sin(time * 7);
+  ctx.fillStyle = `rgba(120,230,255,${0.28 + pul * 0.2})`; ctx.fillRect(x - 5, y, 10, by - y);
+  ctx.fillStyle = `rgba(235,253,255,${0.7 + pul * 0.3})`; ctx.fillRect(x - 1.5, y, 3, by - y);
+  E(ctx, x, by, 9 + pul * 3, 9 + pul * 3, 0, 'rgba(140,240,255,.45)');
+  E(ctx, x, y, r * 1.3, r * 0.56, 0, 'rgba(90,220,255,.16)');
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.38, 0, 0, Math.PI * 2); ctx.clip();
+  const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, '#0b0830'); g.addColorStop(0.6, '#2a1a70'); g.addColorStop(1, '#4f3ab0');
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(140,240,255,.55)';
+  for (let k = 0; k < 4; k++) { const q = 0.3 + k * 0.2, a = time * 1.4 + k * 1.3; ctx.beginPath(); ctx.ellipse(x, y, r * q, r * 0.38 * q, 0, a, a + 2.3); ctx.stroke(); }
+  for (let k = 0; k < 9; k++) E(ctx, x + Math.cos(k * 2.4 + time * 0.3) * r * 0.7, y + Math.sin(k * 1.7) * r * 0.22, 1.3, 1.3, 0, '#fff');
+  ctx.restore();
+  E(ctx, x, y, r, r * 0.38, 0, null, L, 4); E(ctx, x, y, r, r * 0.38, 0, null, '#7cf2ff', 2.2);
+}
+function cosmicRing(x, y, r) {
+  E(ctx, x, y, r + 26, r + 26, 0, 'rgba(255,140,60,.10)');
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 11; ctx.strokeStyle = L; ctx.stroke();
+  const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, '#ffe9a0'); g.addColorStop(0.5, '#ffb347'); g.addColorStop(1, '#ff6a3d');
+  ctx.lineWidth = 6.5; ctx.strokeStyle = g; ctx.stroke();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(time * 0.08); ctx.fillStyle = 'rgba(59,36,18,.55)';
+  for (let k = 0; k < 28; k++) { ctx.rotate(Math.PI * 2 / 28); ctx.fillRect(r - 2.5, -1, 5, 2); }
+  ctx.restore();
+  ['#4da3ff', '#ffd21f', '#ff4d4d', '#b07cff', '#43c95b', '#ff9a1f'].forEach((c, k) => {
+    const a = time * 0.35 + k * Math.PI / 3, gx = x + Math.cos(a) * r * 0.62, gy = y + Math.sin(a) * r * 0.62, s = 1 + 0.12 * Math.sin(time * 3 + k);
+    E(ctx, gx, gy, 13 * s, 13 * s, 0, 'rgba(255,255,255,.12)');
+    poly(ctx, [[gx, gy - 8 * s], [gx + 6 * s, gy - 1], [gx, gy + 8 * s], [gx - 6 * s, gy - 1]], c, L, 2);
+    poly(ctx, [[gx - 1, gy - 6 * s], [gx - 4.5 * s, gy - 1], [gx - 1, gy + 2]], 'rgba(255,255,255,.55)');
+  });
+}
 function skyPahlawan() { return mode === 'malam' ? skySpace() : skyCity(); }
 function skyCity() {
-  skyGrad(['#3aa8ff', '#9fd6ff', '#e8f6ff']);
-  cuteSun(W - 70, 80);
-  skyClouds(3, false, 165);
+  skyGrad(['#3f6db0', '#8fb0d8', '#ffd8a8']);
+  E(ctx, W * 0.5, GROUND - 60, W * 0.9, 120, 0, 'rgba(255,170,90,.18)');
+  skyClouds(3, false, 150);
+  for (const x of stripXs(26, 2400, 300, 300)) skyRift(x - 60, 84, 72);
   heroJet();
-  skyline(scroll(6), GROUND - 16, '#b5c9ec', 0.62, 5, '#eef6ff');
-  haze(GROUND - 210, '232,244,255', 0.55);
+  skyline(scroll(6), GROUND - 16, '#b3bfdc', 0.62, 5, '#eef6ff');
+  haze(GROUND - 210, '255,226,196', 0.5);
   strip(26, 2400, [[300, 300, towerZone], [900, 300, portalZone], [1500, 300, hammerZone], [2100, 300, plazaZone]]);
+  embers(14, false);
 }
+/* cincin emas kosmis dengan enam batu bercahaya */
 function cityBlock(x, w, h, c, seed) {
   const top = GROUND - h, l = x - w / 2;
   gShadow(x, w * 0.62);
@@ -2689,17 +2834,19 @@ function spaceShip() {
   ctx.restore();
 }
 function skySpace() {
-  skyGrad(['#07052a', '#22105a', '#4a1a6a']);
-  E(ctx, W * 0.28, 150, 170, 70, -0.3, 'rgba(255,90,170,.16)');
-  E(ctx, W * 0.78, 270, 190, 62, 0.2, 'rgba(70,220,255,.13)');
-  E(ctx, W * 0.5, 80, 130, 40, 0.1, 'rgba(170,120,255,.16)');
-  starField(45, 0.85);
+  skyGrad(['#090624', '#2c1052', '#7a2a50', '#e0603a']);
+  E(ctx, W * 0.25, 150, 170, 70, -0.3, 'rgba(255,90,170,.15)');
+  E(ctx, W * 0.8, 300, 200, 70, 0.2, 'rgba(255,150,60,.16)');
+  E(ctx, W * 0.5, 70, 130, 40, 0.1, 'rgba(170,120,255,.16)');
+  starField(45, 0.7);
   E(ctx, 62, 70, 13, 13, 0, '#7cf2ff', L, 3); E(ctx, 58, 67, 3, 2.5, 0, 'rgba(0,0,0,.12)');
-  ringPlanet(W - 92, 104, 32);
+  cosmicRing(W * 0.38, 214, 104);
+  ringPlanet(W - 88, 100, 30);
   spaceShip();
-  farRidge(GROUND - 6, 160, 0.007, scroll(5), '#3b2a80', 3.3);
-  haze(GROUND - 210, '70,25,120', 0.4);
+  farRidge(GROUND - 6, 160, 0.007, scroll(5), '#3a1c4a', 3.3);
+  haze(GROUND - 170, '255,120,70', 0.32);
   strip(26, 1800, [[300, 300, crystalZone], [900, 300, outpostZone], [1500, 300, archZone]]);
+  embers(12, true);
 }
 function crystal(x, base, h, w, rot, c1) {
   ctx.save(); ctx.translate(x, base); ctx.rotate(rot);
