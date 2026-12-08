@@ -27,7 +27,14 @@ header p{margin:0;font-weight:500}
 .frame{position:relative;width:100%;aspect-ratio:3/4;border:4px solid var(--line);border-radius:26px;overflow:hidden;background:#7fd0ff;box-shadow:0 6px 0 var(--shadow);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* bar info di bawah layar game */
-.bar{background:var(--card);border:4px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--shadow);padding:8px 14px;height:112px;display:grid;align-items:center;overflow:hidden}
+.bar{background:var(--card);border:4px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--shadow);padding:8px 14px;height:116px;display:grid;align-items:center;overflow:hidden}
+.story{display:grid;gap:6px}
+.story p{margin:0;font-size:16px;line-height:1.35;font-weight:500}
+.st-row{display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:6px;margin-right:auto}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--line);background:var(--chip)}
+.dots i.on{background:var(--pink)}
+.st-row button{min-height:38px;padding:2px 16px;font-size:16px;box-shadow:0 3px 0 var(--line)}
 .info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
 .info .lv{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:3px solid var(--line);color:#3b2412;font-weight:700;font-size:22px}
 .info strong{font-size:19px;line-height:1.2}
@@ -90,6 +97,8 @@ input[type=text]{font:inherit;font-size:17px;width:100%;padding:9px 14px;border:
 .levels strong{font-size:16px;line-height:1.25}
 .levels span{font-size:15px;line-height:1.3}
 .levels .feat{font-weight:600;color:var(--accent)}
+.replay{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.replay button{font-size:15px;min-height:40px}
 .levels li.now{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 /* mode satu layar (diatur dari script) */
 body.one{height:100vh;height:100dvh;overflow:hidden}
@@ -119,6 +128,14 @@ body.one .side{height:100%}
         <span class="lv" id="infoNum">1</span>
         <strong id="infoTitle">Level 1: Kebun Bunga</strong>
         <span id="infoText">Ketuk layar atau tekan Spasi untuk terbang.</span>
+      </div>
+      <div class="story" id="story" hidden>
+        <p id="storyText"></p>
+        <div class="st-row">
+          <span class="dots" id="storyDots" aria-hidden="true"></span>
+          <button type="button" id="storySkip">Lewati</button>
+          <button type="button" class="go" id="storyNext">Lanjut</button>
+        </div>
       </div>
       <div class="over" id="over" hidden>
         <h2 id="overTitle">Aduh, Lulu menabrak!</h2>
@@ -166,6 +183,10 @@ body.one .side{height:100%}
         <li><svg viewBox="0 0 40 40"><path d="M20 5C26 15 30 20 30 25a10 10 0 0 1-20 0c0-5 4-10 10-20z" fill="#ffb300" stroke="#3b2412" stroke-width="3"/></svg><span>Lewati celah +1 poin. Setiap 10 poin naik level.</span></li>
       </ul>
       <ol class="levels" id="levels"></ol>
+      <div class="replay">
+        <button type="button" id="watchStart">Tonton cerita awal</button>
+        <button type="button" id="watchEnd" hidden>Tonton cerita tamat</button>
+      </div>
     </section>
 
     <section class="card" role="tabpanel" id="p-atur" aria-labelledby="t-atur" hidden>
@@ -437,7 +458,7 @@ const LEVELS = [
   { name: 'Taman Venus',      info: 'Venus penangkap lalat menggigit ke atas!', color: '#c4f07a', feat: 'Perisai gelembung: kebal 1 kali tabrakan' },
   { name: 'Sarang Bergoyang', info: 'Sarang madu naik turun.',                 color: '#ffcd3c', feat: 'Magnet madu: tetes madu mendekat sendiri' },
   { name: 'Sarang Laba-laba', info: 'Laba-laba naik turun di celah. Terbang di bawahnya!', color: '#d4b5ff', feat: 'Jam pasir: semua jadi pelan sebentar' },
-  { name: 'Badai Angin',      info: 'Angin bertiup dan burung melempar cacing!', color: '#9fd8ff', feat: 'Madu emas: +5 poin sekaligus' }
+  { name: 'Badai Angin',      info: 'Angin bertiup. Burung dan laba-laba datang bergantian!', color: '#9fd8ff', feat: 'Madu emas: +5 poin sekaligus' }
 ];
 const PER_LEVEL = 10, FINISH = PER_LEVEL * LEVELS.length;
 const levelOf = sc => Math.min(LEVELS.length, Math.floor(sc / PER_LEVEL) + 1);
@@ -450,7 +471,7 @@ const ITEMS = [
   { id: 'emas',    from: 5, name: 'Madu emas' }
 ];
 let shield = false, invuln = 0, magnetT = 0, slowT = 0, toast = null;
-let bird = null, worms = [];
+let bird = null, worms = [], lv5n = 0;
 const wind = { t: 0, dir: 1, phase: 'tenang' };
 let stars = [], flies = [];
 
@@ -461,7 +482,9 @@ function makePipe(x, gapY) {
   const s = settings();
   const lv = gapY === undefined ? levelOf(score) : 1;
   const trap = lv >= 2 && Math.random() < (lv === 2 ? 0.5 : 0.3);
-  const spider = !trap && lv >= 4 && Math.random() < (lv === 4 ? 0.6 : 0.35);
+  // level 5: bergantian 5 celah bagian burung, lalu 5 celah bagian laba-laba (tidak pernah bersamaan)
+  const lab = lv >= 5 && gapY === undefined && Math.floor(lv5n++ / 5) % 2 === 1;
+  const spider = !trap && (lv === 4 || lab) && Math.random() < (lv === 4 ? 0.6 : 0.75);
   const amp = lv >= 3 && !spider && Math.random() < 0.7 ? 22 + Math.random() * 14 : 0;
   const gap = s.gap - (lv - 1) * 5 + (trap ? 30 : 0) + (spider ? 50 : 0);
   const minY = 90 + gap / 2, maxY = GROUND - 130 - gap / 2;
@@ -470,7 +493,7 @@ function makePipe(x, gapY) {
   const pipe = {
     x, base: Math.max(minY + amp, Math.min(maxY - amp, y)), y, gap, amp, ph: Math.random() * 6, scored: false,
     trap, trapOff: Math.random() * 2.4, lunge: 0, open: 0, snapped: false,
-    spider, sy: 0,
+    spider, sy: 0, lab,
     color: FLOWER_COLORS[nextColor],
     honey: !spider && Math.random() < 0.6 ? { got: false, dx: 0, dy: (Math.random() - 0.5) * gap * 0.35 } : null,
     item: null
@@ -485,10 +508,11 @@ function makePipe(x, gapY) {
 function reset() {
   state = 'ready'; score = 0; honey = 0; shake = 0; nextColor = 0;
   level = 1; bannerT = 0; palace = null; endT = 0; ended = false; wind.t = 0; wind.phase = 'tenang';
-  shield = false; invuln = 0; magnetT = 0; slowT = 0; toast = null; bird = null; worms = [];
+  shield = false; invuln = 0; magnetT = 0; slowT = 0; toast = null; bird = null; worms = []; lv5n = 0;
   bee = { x: W * 0.3, y: H * 0.42, vy: 0, wing: 0, dead: false, scale: 1 };
   pipes = [makePipe(W * 0.78, H * 0.45), makePipe(W * 0.78 + 240)];
   parts = [];
+  story = null; $('story').hidden = true;
   $('info').hidden = false; $('over').hidden = true;
   setInfo();
   renderLevels();
@@ -508,6 +532,7 @@ function addScore(n) {
 }
 function flap() {
   ac(); startMusic();
+  if (state === 'story') { nextScene(); return; }
   if (state === 'over') { if (performance.now() - overAt > 700) reset(); return; }
   if (state === 'falling' || state === 'ending') return;
   if (state === 'ready') { state = 'play'; bannerT = 1.6; setInfo(); }
@@ -518,9 +543,11 @@ function flap() {
 /* Burung (level 5): melayang di kanan atas dan melempar cacing ke arah Lulu */
 function updateBird(dt) {
   const k = slowT > 0 ? 0.55 : 1;
-  if (level >= 5 && !palace && bannerT <= 0 && !bird) bird = { x: W + 60, y: 190, cd: 1.8, warn: false, leaving: false };
+  // burung hanya datang kalau tidak ada laba-laba di depan Lulu
+  const spiders = pipes.some(p => p.lab && p.x > bee.x - 50);
+  if (level >= 5 && !palace && !spiders && bannerT <= 0 && !bird) bird = { x: W + 60, y: 190, cd: 1.8, warn: false, leaving: false };
   if (bird) {
-    if (palace) bird.leaving = true;
+    if (palace || spiders) bird.leaving = true;
     if (bird.leaving) { bird.x += 180 * dt; bird.y -= 60 * dt; if (bird.x > W + 80) bird = null; }
     else {
       bird.x += (W - 62 - bird.x) * Math.min(1, dt * 2);
@@ -600,6 +627,11 @@ function trapCycle(p) {
 }
 function update(dt) {
   time += dt;
+  if (state === 'story') {
+    story.t += dt;
+    if (story.t > STORY_DUR && story.i < STORIES[story.kind].length - 1) nextScene();
+    return;
+  }
   const s = settings();
   if (shake > 0) shake -= dt;
   if (bannerT > 0) bannerT -= dt;
@@ -618,7 +650,7 @@ function update(dt) {
     bee.y += (GROUND - 34 - bee.y) * Math.min(1, dt * 3);
     bee.scale = Math.max(0.15, 1 - endT * 0.6);
     if (endT > 0.4 && Math.random() < 0.4) parts.push({ x: palace.x + (Math.random() - 0.5) * 200, y: GROUND - 260, vx: (Math.random() - 0.5) * 120, vy: -60 - Math.random() * 80, g: 160, life: 1.8, max: 1.8, kind: 'confetti', hue: Math.random() * 360, rot: 0 });
-    if (endT > 1.8 && !ended) { ended = true; showOver(true); }
+    if (endT > 1.8 && !ended) { ended = true; startStory('outro'); }
   }
   bee.wing = Math.max(0, bee.wing - dt * 3);
 
@@ -883,8 +915,7 @@ function rr(x, y, w, h, r) {
   ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-function drawPalace() {
-  const px = palace.x;
+function drawPalace(px = palace.x) {
   // menara bendera
   ctx.strokeStyle = L; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(px, GROUND - 250); ctx.lineTo(px, GROUND - 300); ctx.stroke();
@@ -1068,6 +1099,7 @@ function drawHud() {
   if (palace && state === 'play' && palace.x > W - 60) outlined('Istana Madu sudah dekat!', W / 2, H * 0.3, 24);
 }
 function draw() {
+  if (state === 'story') { drawStory(); return; }
   ctx.save();
   if (shake > 0 && !reduced) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
   drawSky();
@@ -1089,6 +1121,190 @@ function draw() {
   drawBird();
   drawWind();
   drawHud();
+  ctx.restore();
+}
+
+/* ================= Cerita pendek (pembuka & penutup) ================= */
+let story = null;
+const STORY_DUR = 4.6;
+const STORIES = {
+  intro: [
+    { text: () => 'Ini Lulu, lebah kecil dari Istana Madu. Lulu suka sekali terbang!', draw: sceneHome },
+    { text: () => 'Suatu hari angin kencang datang. Wuuush! Lulu terbawa jauh.', draw: sceneWind },
+    { text: () => 'Lulu tersesat. Istana Madu jauh sekali di seberang sana...', draw: sceneLost },
+    { text: () => `Hai ${playerName || 'teman'}! Maukah kamu membantu Lulu pulang ke istana?`, draw: sceneAsk }
+  ],
+  outro: [
+    { text: () => 'Hore! Berkat bantuanmu, Lulu akhirnya sampai di Istana Madu!', draw: sceneArrive },
+    { text: () => 'Ratu Lebah dan teman-teman memeluk Lulu. Mereka rindu sekali!', draw: sceneHug },
+    { text: () => 'Lalu semua lebah berpesta madu bersama. Hore!', draw: sceneParty },
+    { text: () => `Terima kasih, ${playerName || 'teman'}! Kamu pahlawan Lulu!`, draw: sceneThanks }
+  ]
+};
+function startStory(kind, replay) {
+  story = { kind, i: 0, t: 0, replay: !!replay };
+  state = 'story';
+  $('info').hidden = true; $('over').hidden = true; $('story').hidden = false;
+  showScene();
+}
+function showScene() {
+  const list = STORIES[story.kind], last = story.i === list.length - 1;
+  $('storyText').textContent = list[story.i].text();
+  $('storyDots').innerHTML = list.map((_, k) => `<i class="${k <= story.i ? 'on' : ''}"></i>`).join('');
+  $('storyNext').textContent = !last ? 'Lanjut' : story.kind === 'intro' ? 'Ayo bantu!' : story.replay ? 'Selesai' : 'Lihat skor';
+  $('storySkip').hidden = last;
+}
+function nextScene() {
+  if (!story) return;
+  if (story.i < STORIES[story.kind].length - 1) { story.i++; story.t = 0; showScene(); sfx('pop'); }
+  else endStory();
+}
+function endStory() {
+  if (!story) return;
+  const { kind, replay } = story;
+  story = null; $('story').hidden = true;
+  if (kind === 'intro' || replay) reset();
+  else showOver(true);
+  renderStoryBtns();
+}
+function renderStoryBtns() {
+  $('watchEnd').hidden = !history.some(g => g.end);
+}
+
+function heart(x, y, s, fill) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(0, 7);
+  ctx.bezierCurveTo(-16, -4, -9, -17, 0, -8);
+  ctx.bezierCurveTo(9, -17, 16, -4, 0, 7);
+  ctx.fillStyle = fill || '#ff5fa2'; ctx.fill(); ctx.lineWidth = 2.5 / s; ctx.strokeStyle = L; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+function bubble(text, x, y) {
+  ctx.font = '700 19px Fredoka, "Baloo 2", system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 30, h = 40;
+  const bx = Math.max(8, Math.min(W - w - 8, x - w / 2)), tx = Math.max(bx + 18, Math.min(bx + w - 18, x));
+  rr(bx, y - h, w, h, 16); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = L; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx - 9, y - 1.6); ctx.lineTo(tx - 2, y + 13); ctx.lineTo(tx + 9, y - 1.6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(tx - 9, y); ctx.lineTo(tx - 2, y + 13); ctx.lineTo(tx + 9, y); ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = L; ctx.textAlign = 'center'; ctx.fillText(text, bx + w / 2, y - h / 2 + 7);
+}
+function bigBee(x, y, s, sk, rot, flip, flapSp) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s);
+  drawBee(ctx, 0, 0, rot || 0, sk, time, { flap: flapSp ?? 26 });
+  ctx.restore();
+}
+function honeyPot(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  E(ctx, 0, 0, 25, 22, 0, '#ffb300', L, 3);
+  rr(-17, -29, 34, 11, 5); ctx.fillStyle = '#c98b4b'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = L; ctx.stroke();
+  E(ctx, -9, -7, 6, 4, -0.5, 'rgba(255,255,255,.55)');
+  ctx.font = '700 11px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = L; ctx.fillText('MADU', 0, 9);
+  ctx.restore();
+}
+function confettiRain(t, n) {
+  for (let k = 0; k < n; k++) {
+    const x = (k * 97 + Math.sin(t + k) * 20) % W, y = ((t * (90 + k % 5 * 18) + k * 53) % (H + 40)) - 20;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 3 + k); ctx.fillStyle = `hsl(${k * 47 % 360} 90% 60%)`; ctx.fillRect(-5, -3, 10, 6); ctx.restore();
+  }
+}
+function risingHearts(cx, cy, t, n, spread) {
+  for (let k = 0; k < n; k++) {
+    const life = (t * 0.6 + k / n) % 1;
+    ctx.globalAlpha = 1 - life;
+    heart(cx + Math.sin(k * 2.3 + t * 2) * spread, cy - life * 120, 0.8 + (k % 3) * 0.2, k % 2 ? '#ff5fa2' : '#ff8fb1');
+  }
+  ctx.globalAlpha = 1;
+}
+function windLines(t, dir) {
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (let i = 0; i < 10; i++) {
+    const y0 = 50 + i * 46, x0 = ((i * 131 - t * 420 * dir) % (W + 120) + W + 120) % (W + 120) - 60;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 - 30 * dir, y0 - 14, x0 - 70 * dir, y0 - 4); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
+const friends = () => SKINS.map(x => x.id).filter(id => id !== skin && id !== 'ratu');
+
+/* Adegan cerita pembuka */
+function sceneHome(t) {
+  drawSky(); drawPalace(W * 0.66); drawGround();
+  drawFlower({ x: 54, y: 392, gap: 0, color: '#ff5fa2' });
+  const x = W * 0.3 + Math.cos(t * 1.5) * 70, y = 200 + Math.sin(t * 3) * 36;
+  bigBee(x, y, 1.4, skin, Math.sin(t * 1.5) * -0.25, Math.sin(t * 1.5) > 0);
+  if (t > 1.2) bubble('Wiii, senangnya!', x, y - 44);
+}
+function sceneWind(t) {
+  drawSky(); drawPalace(W * 0.78); drawGround();
+  windLines(t, 1);
+  const x = W * 0.6 - t * 90, y = 230 - Math.sin(t * 2.2) * 70;
+  bigBee(x, y, 1.4, skin, t * 7, false, 40);
+  if (t > 0.4) bubble('Tolooong!', x, y - 46);
+}
+function sceneLost(t) {
+  drawSky();
+  ctx.save(); ctx.translate(W * 0.84, GROUND - 52); ctx.scale(0.3, 0.3); ctx.translate(-W * 0.84, -GROUND); drawPalace(W * 0.84); ctx.restore();
+  const tw = 0.5 + 0.5 * Math.sin(t * 5);
+  ctx.globalAlpha = tw; heart(W * 0.84, GROUND - 160, 0.7, '#ffe066'); ctx.globalAlpha = 1;
+  drawSpider({ x: W * 0.55, y: -6, gap: 0, sy: 150 + Math.sin(t * 2) * 30, ph: 0 });
+  drawGround();
+  drawFlower({ x: 96, y: 372, gap: 0, color: '#2fa8ff' });
+  const y = 360 + Math.sin(t * 2) * 2;
+  bigBee(96, y, 1.4, skin, 0.1, false, 4);
+  const k = (t * 0.8) % 1;
+  ctx.globalAlpha = 1 - k; E(ctx, 116, y + 2 + k * 30, 3.5, 5, 0, '#7fd0ff', L, 1.5); ctx.globalAlpha = 1;
+  if (t > 1) bubble('Rumahku di mana?', 110, y - 44);
+}
+function sceneAsk(t) {
+  drawSky(); drawGround();
+  for (let i = 0; i < 3; i++) drawFlower({ x: W * (0.12 + i * 0.38), y: 430 + i % 2 * 20, gap: 0, color: FLOWER_COLORS[i] });
+  const y = 300 + Math.sin(t * 3) * 8;
+  risingHearts(W / 2, y - 20, t, 6, 110);
+  bigBee(W / 2, y, 2.6, skin, Math.sin(t * 4) * 0.08);
+  bubble('Tolong bantu aku pulang, ya?', W / 2, y - 70);
+}
+/* Adegan cerita penutup */
+function sceneArrive(t) {
+  drawSky(); drawPalace(W / 2); drawGround();
+  confettiRain(t, 26);
+  const k = Math.min(1, t / 2.4), x = lerp(-30, W / 2 - 70, k), y = lerp(200, GROUND - 60, k) - Math.sin(k * Math.PI) * 60;
+  bigBee(x, y, 1.4, skin, 0);
+  if (t > 2.4) bubble('Aku pulang!', x, y - 44);
+}
+function sceneHug(t) {
+  drawSky(); drawPalace(W / 2); drawGround();
+  const f = friends(), k = Math.min(1, t / 1.6), y = 420;
+  bigBee(W * 0.13, y - 150 + Math.sin(t * 3) * 6, 1.1, f[0], 0);
+  bigBee(W * 0.87, y - 160 + Math.sin(t * 3 + 1) * 6, 1.1, f[1], 0, true);
+  bigBee(lerp(W * 0.18, W * 0.38, k), y + Math.sin(t * 4) * 4, 1.5, skin, 0);
+  bigBee(lerp(W * 0.82, W * 0.62, k), y + Math.sin(t * 4 + 1) * 4, 1.7, 'ratu', 0, true);
+  if (k >= 1) risingHearts(W / 2, y - 30, t, 5, 30);
+  if (t > 2) bubble('Selamat datang, Lulu!', W * 0.62, y - 54);
+}
+function sceneParty(t) {
+  drawSky(); drawPalace(W / 2); drawGround();
+  confettiRain(t, 30);
+  honeyPot(W * 0.12, GROUND - 22, 1.2); honeyPot(W * 0.88, GROUND - 22, 1.2);
+  const crew = [friends()[0], 'ratu', skin, friends()[1], friends()[2]];
+  crew.forEach((sk, k) => bigBee(W * (0.12 + k * 0.19), 380 + Math.sin(t * 5 + k * 1.3) * 20 - (sk === skin ? 30 : 0), sk === skin ? 1.4 : 1.05, sk, Math.sin(t * 4 + k) * 0.3, k > 2));
+}
+function sceneThanks(t) {
+  drawSky(); drawGround();
+  for (let i = 0; i < 3; i++) drawFlower({ x: W * (0.12 + i * 0.38), y: 430 + i % 2 * 20, gap: 0, color: FLOWER_COLORS[i + 2] });
+  const y = 310 + Math.sin(t * 3) * 8;
+  for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2 + t * 0.8;
+    heart(W / 2 + Math.cos(a) * 130, y + Math.sin(a) * 100, 1 + 0.15 * Math.sin(t * 4 + k), k % 2 ? '#ff5fa2' : '#ffe066');
+  }
+  bigBee(W / 2, y, 2.6, skin, Math.sin(t * 4) * 0.12);
+  bubble('Terima kasih!', W / 2, y - 70);
+}
+function drawStory() {
+  const sc = STORIES[story.kind][story.i], t = story.t;
+  ctx.save();
+  sc.draw(t);
+  // fade masuk tiap adegan
+  if (t < 0.35) { ctx.globalAlpha = 1 - t / 0.35; ctx.fillStyle = mode === 'malam' ? '#141a4a' : '#fff8e1'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   ctx.restore();
 }
 let acc = 0, last = performance.now();
@@ -1218,9 +1434,15 @@ function setToggle(id, on, onText, offText) {
 frame.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); flap(); });
 window.addEventListener('keydown', e => {
   if (e.target.matches('input')) return;
+  if (e.code === 'Escape' && state === 'story') { endStory(); return; }
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) flap(); }
 });
 $('again').addEventListener('click', () => { reset(); $('again').blur(); });
+$('storyNext').addEventListener('click', e => { ac(); startMusic(); nextScene(); e.currentTarget.blur(); });
+$('storySkip').addEventListener('click', e => { ac(); startMusic(); e.currentTarget.blur(); endStory(); });
+const canWatch = () => state === 'ready' || state === 'over';
+$('watchStart').addEventListener('click', e => { e.currentTarget.blur(); if (canWatch()) startStory('intro', true); });
+$('watchEnd').addEventListener('click', e => { e.currentTarget.blur(); if (canWatch()) startStory('outro', true); });
 const tabs = [...document.querySelectorAll('[role=tab]')];
 function openTab(tab) {
   tabs.forEach(t => {
@@ -1256,6 +1478,7 @@ addEventListener('resize', fit);
 $('pname').addEventListener('input', e => {
   playerName = clean(e.target.value); store.set('name', playerName);
   if (state === 'ready') reset();
+  if (state === 'story') showScene();
   renderBoard();
 });
 $('clearBtn').addEventListener('click', e => {
@@ -1270,7 +1493,7 @@ $('clearBtn').addEventListener('click', e => {
   renderBoard(); btn.blur();
 });
 $('nightBtn').addEventListener('click', e => { setMode(mode === 'malam' ? 'siang' : 'malam'); store.set('mode', mode); e.currentTarget.blur(); });
-$('easyBtn').addEventListener('click', e => { easy = !easy; store.set('easy', easy); setToggle('easyBtn', easy, 'Mode mudah', 'Mode mudah'); e.currentTarget.blur(); if (state !== 'play') reset(); });
+$('easyBtn').addEventListener('click', e => { easy = !easy; store.set('easy', easy); setToggle('easyBtn', easy, 'Mode mudah', 'Mode mudah'); e.currentTarget.blur(); if (state === 'ready' || state === 'over') reset(); });
 $('musicBtn').addEventListener('click', e => {
   musicOn = !musicOn; store.set('music', musicOn); setToggle('musicBtn', musicOn, 'Musik nyala', 'Musik mati');
   musicOn ? startMusic() : stopMusic(); e.currentTarget.blur();
@@ -1300,7 +1523,8 @@ function start() {
   setToggle('musicBtn', musicOn, 'Musik nyala', 'Musik mati');
   setToggle('soundBtn', sfxOn, 'Efek nyala', 'Efek mati');
   $('pname').value = playerName;
-  initSky(); buildSkins(); fit(); resize(); reset(); renderBoard();
+  initSky(); buildSkins(); fit(); resize(); reset(); renderBoard(); renderStoryBtns();
+  startStory('intro');
   requestAnimationFrame(loop);
 }
 start();
