@@ -1518,12 +1518,33 @@ function drawHud() {
   }
   if (palace && state === 'play' && palace.x > W - 60) outlined(tr('palaceNear'), W / 2, H * 0.3, 24);
 }
+/* rintangan digambar di lapisan sendiri lalu diberi garis tepi putih tebal seperti stiker,
+   supaya selalu terlihat jelas di depan latar */
+let obsCv = null, silCv = null;
+function stickerLayer(fn) {
+  const main = ctx, cvs = main.canvas, w = cvs.width, h = cvs.height;
+  if (!obsCv) { obsCv = document.createElement('canvas'); silCv = document.createElement('canvas'); }
+  for (const c of [obsCv, silCv]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const oc = obsCv.getContext('2d');
+  oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, w, h); oc.setTransform(main.getTransform()); oc.lineJoin = 'round';
+  ctx = oc;
+  try { fn(); } finally { ctx = main; }
+  const sc = silCv.getContext('2d');
+  sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = 'copy'; sc.drawImage(obsCv, 0, 0);
+  sc.globalCompositeOperation = 'source-in'; sc.fillStyle = mode === 'malam' ? '#fff3c4' : '#ffffff'; sc.fillRect(0, 0, w, h);
+  sc.globalCompositeOperation = 'source-over';
+  const k = main.getTransform().a, d = Math.max(1.5, 3.2 * k);
+  main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = mode === 'malam' ? 0.75 : 0.95;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; main.drawImage(silCv, Math.cos(a) * d, Math.sin(a) * d); }
+  main.globalAlpha = 1; main.drawImage(obsCv, 0, 0); main.restore();
+}
 function draw() {
   if (state === 'story') { drawStory(); return; }
   ctx.save();
   if (shake > 0 && !reduced) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
   drawSky();
-  for (const p of pipes) { drawComb(p); p.trap ? drawTrap(p) : drawFlower(p); if (p.spider) drawSpider(p); drawHoney(p); drawItem(p); }
+  stickerLayer(() => { for (const p of pipes) { drawComb(p); p.trap ? drawTrap(p) : drawFlower(p); if (p.spider) drawSpider(p); } });
+  for (const p of pipes) { drawHoney(p); drawItem(p); }
   if (palace) drawPalace(palace.x, state === 'ending' || ended ? Math.min(1, endT * 2.5) : 0);
   drawGround();
   drawParts();
@@ -1960,7 +1981,8 @@ function strip(spd, period, items) {
   const tint = STRIP_TINT[world];
   if (tint) {
     lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-atop';
-    lc.fillStyle = tint[mode === 'malam' ? 1 : 0]; lc.fillRect(0, 0, cvs.width, cvs.height); lc.restore();
+    lc.fillStyle = tint[mode === 'malam' ? 1 : 0]; lc.fillRect(0, 0, cvs.width, cvs.height);
+    lc.fillStyle = mode === 'malam' ? 'rgba(60,50,110,.22)' : 'rgba(210,222,240,.26)'; lc.fillRect(0, 0, cvs.width, cvs.height); lc.restore();
   }
   main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.drawImage(stripCv, 0, 0); main.restore();
 }
