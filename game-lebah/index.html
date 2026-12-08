@@ -1912,12 +1912,34 @@ function groundWorld() {
 /* ================= Panorama latar (dipakai 3 dunia baru) =================
    Benda latar disusun per ZONA dengan jarak tetap di satu lapisan, jadi tidak saling
    tabrakan atau terpotong. Lapisan jauh diberi kabut tipis supaya terasa dalam. */
+/* latar tengah digambar di lapisan sendiri lalu diberi warna lebih gelap,
+   supaya bangunan latar tidak tertukar dengan rintangan di depan */
+const STRIP_TINT = {
+  pahlawan: ['rgba(46,40,96,.42)', 'rgba(16,8,48,.38)'],
+  sihir: ['rgba(30,58,78,.36)', 'rgba(10,12,44,.36)'],
+  elektro: ['rgba(34,52,74,.38)', 'rgba(8,12,40,.38)'],
+};
+let stripCv = null;
 function strip(spd, period, items) {
-  const off = scroll(spd);
-  for (const [at, half, fn] of items) {
-    const x0 = ((at - off) % period + period) % period;
-    for (const x of [x0, x0 - period]) if (x + half > -30 && x - half < W + 30) fn(x);
+  const off = scroll(spd), main = ctx, cvs = main.canvas;
+  if (!stripCv) stripCv = document.createElement('canvas');
+  if (stripCv.width !== cvs.width || stripCv.height !== cvs.height) { stripCv.width = cvs.width; stripCv.height = cvs.height; }
+  const lc = stripCv.getContext('2d');
+  lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, cvs.width, cvs.height);
+  lc.setTransform(main.getTransform()); lc.lineJoin = 'round';
+  ctx = lc;
+  try {
+    for (const [at, half, fn] of items) {
+      const x0 = ((at - off) % period + period) % period;
+      for (const x of [x0, x0 - period]) if (x + half > -30 && x - half < W + 30) fn(x);
+    }
+  } finally { ctx = main; }
+  const tint = STRIP_TINT[world];
+  if (tint) {
+    lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-atop';
+    lc.fillStyle = tint[mode === 'malam' ? 1 : 0]; lc.fillRect(0, 0, cvs.width, cvs.height); lc.restore();
   }
+  main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.drawImage(stripCv, 0, 0); main.restore();
 }
 function skyGrad(stops) {
   const g = ctx.createLinearGradient(0, 0, 0, GROUND);
